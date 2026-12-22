@@ -62,7 +62,7 @@ This doesn't break version 2's theorem. The theorem is about one call, and each 
 
 - `two_calls`: these two calls let out $10.01.
 - `one_call`: one call with both requests lets out $5.00.
-- `leftovers_fit`: give the second call only what the first left over, and the total stays under the cap, for **any** two lists of requests.
+- `leftovers_fit`: give the second call only what the first left over, and the total never passes the cap, for **any** two lists of requests.
 
 Someone still has to pass the leftovers along. This repo doesn't prove that anyone does.
 
