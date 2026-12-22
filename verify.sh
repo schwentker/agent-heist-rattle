@@ -14,12 +14,7 @@ rm -rf "$work"
 mkdir -p "$work/evidence"
 
 echo "== Every target asks for its proofs"
-# Bazel's own reading of the rules, so no spelling of `proved = False` can hide from it.
-strict="attr(proved, '^1\$', attr(axioms, '^\[\]\$', attr(unproved, '^\[\]\$', set(${targets[*]}))))"
-asked=$(bazel query "${flags[@]}" "$strict") || fail "bazel could not read the targets"
-[ "$(sort <<< "$asked")" = "$(printf '%s\n' "${targets[@]}" | sort)" ] ||
-  fail "a target skips proofs, leaves modules out or uses axioms. Only these are strict: ${asked:-none}"
-echo "all three are proved in full, with no axioms"
+python3 receipt.py strict
 
 echo "== Both gates and the runner"
 bazel build "${flags[@]}" "${targets[@]}"

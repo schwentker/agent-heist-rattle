@@ -112,7 +112,8 @@ v2/        the same gate with the fee counted
 runner/    plays one heist through both gates and prints JSON
 broken/    the five planted bugs, as patches to v2, and where each must fail
 evidence/  which promises each bug broke, the compiled runner and its receipt
-web/       the replay page
+web/       the replay page, which refuses to play totals that don't add up
+tests/     checks the replay page: node --test tests/replay.test.mjs
 receipt.py builds, writes and checks the receipt
 verify.sh  does all of it
 ```

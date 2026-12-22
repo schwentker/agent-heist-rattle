@@ -2,9 +2,10 @@
 """Writes and checks a build receipt.
 
   receipt.py write        builds and proves the runner, then records what went into it
+  receipt.py strict       does every target ask for its proofs, all of them, with no axioms?
   receipt.py check FILE   does FILE match the receipt, and do the rules and proofs in this folder?
 
-`write` takes no file. It asks Bazel for the proved build and records only what comes out.
+`write` takes no file. It runs the `strict` check, asks Bazel for the proved build and records only what comes out.
 
 A receipt isn't signed, so a match means "same bytes as the receipt says", and no more. Anyone who can change FILE
 can change an unsigned receipt too. Get it from somewhere you trust, or run verify.sh and compare.
@@ -24,6 +25,7 @@ RECEIPT = HERE / "evidence" / "receipt.json"
 RUNNER = HERE / "evidence" / "runner"
 RULES = ("v1/specs", "v1/src", "v2/specs", "v2/src", "runner/src")
 PROOFS = ("v1/proofs", "v2/proofs")
+TARGETS = ("//v1:gate_v1", "//v2:gate_v2", "//runner:runner")
 BUILD_FILES = ("v1/BUILD.bazel", "v2/BUILD.bazel", "runner/BUILD.bazel", "MODULE.bazel")
 
 
@@ -49,9 +51,22 @@ def run(*command):
     return subprocess.run(command, cwd=HERE, stdout=subprocess.PIPE, text=True, check=True).stdout.strip()
 
 
+def strict():
+    # Bazel's own reading of the rules, so no spelling of `proved = False` can hide from it.
+    query = "set(" + " ".join(TARGETS) + ")"
+    for name, value in (("unproved", r"^\[\]$"), ("axioms", r"^\[\]$"), ("proved", "^1$")):
+        query = f"attr({name}, '{value}', {query})"
+    asked = run("bazel", "query", "--noshow_progress", "--ui_event_filters=-info", query).split()
+    if sorted(asked) != sorted(TARGETS):
+        only = " ".join(asked) or "none"
+        sys.exit(f"FAILED: a target skips proofs, leaves modules out or uses axioms. Only these are strict: {only}")
+    print("all three ask for every proof, with no axioms")
+
+
 def write():
     before = sources()
-    run("bazel", "build", "--noshow_progress", "--ui_event_filters=-info", "//v1:gate_v1", "//v2:gate_v2", "//runner:runner")
+    strict()
+    run("bazel", "build", "--noshow_progress", "--ui_event_filters=-info", *TARGETS)
     if sources() != before:
         sys.exit("a source file changed during the build, so no receipt was written")
     RECEIPT.parent.mkdir(exist_ok=True)
@@ -91,6 +106,8 @@ def check(path):
 
 if sys.argv[1:] == ["write"]:
     write()
+elif sys.argv[1:] == ["strict"]:
+    strict()
 elif len(sys.argv) == 3 and sys.argv[1] == "check":
     check(sys.argv[2])
 else:

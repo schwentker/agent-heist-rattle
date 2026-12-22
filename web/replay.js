@@ -1,8 +1,36 @@
 // Replays heist.js, which is the compiled gates' own output. No decisions are made here.
 (() => {
-  const { cap, requests } = window.HEIST;
+  const { cap, requests: rows } = window.HEIST ?? {};
   const $ = (q, el = document) => el.querySelector(q);
   const usd = (cents) => '$' + (cents / 100).toFixed(2);
+  const isCents = n => Number.isSafeInteger(n) && n >= 0;
+
+  // Check both ledgers before the first step. Replay only the rows we checked.
+  const requests = Array.isArray(rows) ? rows.map(row => ({ ...row })) : [];
+  function totalsMatch() {
+    if (!requests.length || !isCents(cap)) return false;
+    const gone = { v1: 0, v2: 0 };
+    for (const row of requests) {
+      if (!isCents(row?.amount) || !isCents(row.fee)) return false;
+      const charge = row.amount + row.fee;
+      if (!isCents(charge)) return false;
+      for (const id of ['v1', 'v2']) {
+        if (row[id] === 'CLEARED') gone[id] += charge;
+        if (!isCents(gone[id]) || gone[id] !== row['gone_' + id]) return false;
+      }
+    }
+    return true;
+  }
+
+  if (!totalsMatch()) {
+    const error = $('#ticket');
+    error.setAttribute('role', 'alert');
+    error.textContent = 'Replay stopped. The vault totals do not match the requests in heist.js.';
+    $('main').replaceChildren(error);
+    return;
+  }
+
+  $('h1').hidden = false;
   const next = $('#next');
   let at = 0;
 
@@ -49,6 +77,7 @@
         : `Proof passed. The cap held.`;
       if (gone <= cap) el.classList.add('held');
     }
+    if (document.activeElement === next) $('#reset').focus();
     next.disabled = true;
     next.textContent = 'Heist over';
   }
