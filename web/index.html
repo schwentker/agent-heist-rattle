@@ -16,7 +16,7 @@
   <div id="error" role="alert"></div>
 
   <section class="ask" id="ask">
-    <h1>Would you have stopped Lola?</h1>
+    <h1 id="question" tabindex="-1">Would you have stopped Lola?</h1>
     <p class="lead">You guard a vault that AI agents can spend from. Lola is at the door.</p>
     <dl id="facts"></dl>
     <div class="controls" id="choices">
@@ -84,26 +84,24 @@ charge request = request.amount <mark>+ request.fee</mark></pre>
       <h2>Show me the proof</h2>
       <details>
         <summary><b>Plain English</b> What did we promise?</summary>
-        <p>In one call, the money that leaves the vault is never more than the cap. That counts every cleared amount and every fee, for any list of requests.</p>
-        <p>We didn't promise anything about two calls, about who set the cap, or about whether the fee we were told is the real one.</p>
+        <p>In one call, a gate never approves more than its cap, however many requests it gets. Version 1 counts only the amount. Version 2 counts the amount and the fee.</p>
+        <p>We didn't promise anything about two calls, or that a badge or a fee is real.</p>
       </details>
       <details>
         <summary><b>Rattle</b> Where did we promise it?</summary>
-        <pre class="spec">ensures audited { specs.walked_out requests.now result ≤ cap }</pre>
+        <pre class="spec">ensures loot_capped { specs.loot requests.now result ≤ cap }</pre>
         <ul>
-          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/src/lib.rt#L85" data-line="ensures audited {">The promise, next to the code</a></li>
-          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/specs/Lib.antt#L49" data-line="abbrev pub walked_out">What "walked out" means</a>: an accountant's sum that never uses the gate's own rule</li>
+          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/src/lib.rt#L84" data-line="ensures loot_capped {">The promise, next to the code</a></li>
           <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v1/specs/Lib.antt#L10" data-line="charge request = request.amount">Version 1's rule, which forgets the fee</a></li>
+          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/specs/Lib.antt#L10" data-line="charge request = request.amount + request.fee">Version 2's rule, which counts it</a></li>
           <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/proofs/SecondPenny.antt#L26" data-line="pub two_calls :">The second penny, as a theorem</a></li>
         </ul>
       </details>
       <details>
         <summary><b>Evidence</b> What did the checker accept or refuse?</summary>
-        <p>We took the fee out of version 2's code and out of its rule. The accountant's proof broke, and Rattle named a counterexample by itself: a fee of one cent.</p>
-        <pre class="spec">at `request.fee` = `1`</pre>
+        <p>Rattle accepted both versions. Then we put version 1's code under version 2's rule, and Rattle refused it.</p>
         <ul>
-          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/evidence/forgets-the-fee-in-the-rules.txt">That refusal</a>, and <a href="https://github.com/schwentker/agent-heist-rattle/tree/main/evidence">the refusals for the other planted bugs</a></li>
-          <li><a href="https://github.com/schwentker/agent-heist-rattle/tree/main/passes-but">Proofs that pass and still let you down</a></li>
+          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/evidence/forgets-the-fee.txt">That refusal</a>, and <a href="https://github.com/schwentker/agent-heist-rattle/tree/main/evidence">the refusals for four other planted bugs</a></li>
           <li><a href="https://github.com/schwentker/agent-heist-rattle/actions/workflows/verify.yml">Every check, run by GitHub after each push</a></li>
         </ul>
       </details>
@@ -113,6 +111,7 @@ charge request = request.amount <mark>+ request.fee</mark></pre>
       <h2>Can you rob my vault?</h2>
       <p>Find a way for more money to leave than its owner intended while every proof still passes. <a href="https://github.com/schwentker/agent-heist-rattle#can-you-rob-my-vault">Here's the challenge.</a></p>
       <p class="mute">This page only replays the output of the compiled gates. It makes no decisions. Rattle is an unaudited research preview, so please don't guard real money with this.</p>
+      <p><button id="again">Start over</button></p>
     </section>
   </div>
 </main>

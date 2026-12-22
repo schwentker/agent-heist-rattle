@@ -184,7 +184,18 @@
     next.textContent = 'Send the first request';
   }
 
+  // Start over means all of it: both heists, and back to the question.
+  function startOver() {
+    reset();
+    $('#outcome').hidden = true;
+    $('#calls').replaceChildren();
+    $('#send').disabled = false;
+    $('#rest').hidden = true;
+    $('#ask').hidden = false;
+    $('#question').focus();
+  }
+
   next.addEventListener('click', step);
-  $('#reset').addEventListener('click', reset);
+  for (const id of ['#reset', '#again']) $(id).addEventListener('click', startOver);
   reset();
 })();

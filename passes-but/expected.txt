@@ -1,3 +1,0 @@
-# patch, contracts that it removes from version 2. Rattle has to accept what is left.
-empty-vault     heist.exact
-paranoid-guard  inspect.opens inspect.exact heist.loot_capped heist.audited heist.exact

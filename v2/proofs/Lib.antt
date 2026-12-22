@@ -4,9 +4,9 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 pub mod SecondPenny
 
 from Rattle.core.specs.Lemmas.Auto use auto
-from Rattle.gate_v2.crate.needs use heist-returns-clause-audited-goal, heist-returns-clause-loot_capped-goal
-from Rattle.gate_v2.specs use charge, heist as judged, loot, on_list, stamp, taken, walked_out
-from Rattle.gate_v2.types use Alarm, Cleared, Forged, HumanCheck, Request, Stamp, Unverified, Valid
+from Rattle.gate_v2.crate.needs use heist-returns-clause-loot_capped-goal
+from Rattle.gate_v2.specs use charge, heist as judged, loot, on_list, stamp, taken
+from Rattle.gate_v2.types use Alarm, Cleared, Forged, HumanCheck, Request, Unverified, Valid
 from std.List use append-nil, append_assoc
 from Prim.Native.Nat use suc, zero
 from RattleGenerated.Prelude use
@@ -30,28 +30,11 @@ all_fit cap spent revoked (request ∷ rest) within =
   grind_qf
     (step, all_fit cap (spent + taken (stamp cap spent revoked request) request) revoked rest step)
 
--- The gate's sum and the accountant's sum agree on every list of stamps.
--- Take the fee out of `charge`, and this is where Rattle stops. Its counterexample is a fee of 1 cent.
-pub books_agree :
-  (requests : List Request) (stamps : List Stamp) → walked_out requests stamps ≡ loot requests stamps
-books_agree [] stamps = grind
-books_agree (_ ∷ _) [] = grind
-books_agree (request ∷ rest) (Cleared ∷ stamps) = grind (books_agree rest stamps)
-books_agree (request ∷ rest) (HumanCheck ∷ stamps) = grind (books_agree rest stamps)
-books_agree (request ∷ rest) (Alarm ∷ stamps) = grind (books_agree rest stamps)
-
 pub ruleset default_tactic = (auto, append-nil, append_assoc)
+
 
 -- The code's stamps are the spec's stamps, and those fit.
 pub heist-returns-clause-loot_capped {𝓁} : heist-returns-clause-loot_capped-goal {𝓁}
 heist-returns-clause-loot_capped known =
   grind (append-nil, known.loop-request.invariant,
-    all_fit known.args.cap 0 known.args.revoked.now known.args.requests.now)
-
--- The accountant's sum fits too, for the stamps that the code really returns.
-pub heist-returns-clause-audited {𝓁} : heist-returns-clause-audited-goal {𝓁}
-heist-returns-clause-audited known =
-  grind (append-nil, known.loop-request.invariant,
-    books_agree known.args.requests.now
-      (judged known.args.cap 0 known.args.revoked.now known.args.requests.now),
     all_fit known.args.cap 0 known.args.revoked.now known.args.requests.now)

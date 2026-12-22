@@ -78,24 +78,37 @@ test('all ten stamps match and only clearances add amount plus fee', () => {
   assert.equal(next.disabled, true);
 });
 
-test('Start over clears both vaults and replays from the first request', () => {
-  const { document, next, reset, v1, v2 } = load();
-  next.focus();
-  play(next);
-  assert.equal(document.activeElement, reset);
-  reset.click();
-  for (const el of [v1, v2]) {
-    assert.deepEqual(stamps(el), []);
-    assert.equal(total(el), '$0.00');
-    assert.equal(end(el).hidden, true);
-    assert.equal(el.classList.contains('held'), false);
-    assert.equal(el.classList.contains('robbed'), false);
-  }
-  assert.equal(next.disabled, false);
-  next.click();
-  assert.deepEqual(stamps(v1), ['ALARM']);
-  assert.deepEqual(stamps(v2), ['ALARM']);
-});
+for (const button of ['#reset', '#again']) {
+  test('Start over (' + button + ') goes back to the question and clears both heists', () => {
+    const { document, ids, next, reset, v1, v2 } = load();
+    ids['#choices'].children[0].click();
+    next.focus();
+    play(next);
+    assert.equal(document.activeElement, reset);
+    ids['#send'].click();
+    ids[button].click();
+    assert.equal(ids['#ask'].hidden, false);
+    assert.equal(ids['#rest'].hidden, true);
+    assert.equal(document.activeElement, ids['#question']);
+    for (const el of [v1, v2]) {
+      assert.deepEqual(stamps(el), []);
+      assert.equal(total(el), '$0.00');
+      assert.equal(end(el).hidden, true);
+      assert.equal(el.classList.contains('held'), false);
+      assert.equal(el.classList.contains('robbed'), false);
+    }
+    assert.equal(ids['#outcome'].hidden, true);
+    assert.equal(ids['#calls'].children.length, 0);
+    assert.equal(ids['#send'].disabled, false);
+    // And it all plays again.
+    ids['#choices'].children[1].click();
+    assert.ok(ids['#verdict'].textContent.startsWith('You sounded the alarm.'));
+    play(next);
+    assert.equal(total(v1), '$10.01');
+    ids['#send'].click();
+    assert.equal(ids['#calls'].children.length, 3);
+  });
+}
 
 test('multiple clearances accumulate and later alarms preserve the total', () => {
   const { next, v1 } = load(rows => {

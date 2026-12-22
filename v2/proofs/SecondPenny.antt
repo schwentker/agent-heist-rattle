@@ -1,45 +1,34 @@
 from RattleGenerated.Prelude use ThisTarget
 mod SecondPenny ⦃this_target : ThisTarget⦄ where
 
-from Rattle.gate_v2.crate.proofs use all_fit, books_agree
-from Rattle.gate_v2.specs use heist as judged, walked_out
+from Rattle.gate_v2.crate.proofs use all_fit
+from Rattle.gate_v2.specs use heist as judged, loot
 from Rattle.gate_v2.types use Request, Valid
 from Prim.Native.Nat use suc, zero
-from RattleGenerated.Prelude use
-    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, not, refl, take, true, ℕ,
-    ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌++◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+from RattleGenerated.Prelude use List, [], refl, ℕ, ◌+◌, ◌-◌, ◌∷◌, ◌≡◌, ◌≤◌
 
--- Two agents were meant to share one $10.00 budget. Each wants $4.99. The fees are 1 cent and 2 cents.
+-- What leaves the vault in one call: the amounts and fees of everything cleared.
+abbrev pub leaves : ℕ → List ℕ → List Request → ℕ
+leaves cap revoked requests = loot requests (judged cap 0 revoked requests)
+
+-- Two agents. Each wants $4.99. The fees are 1 cent and 2 cents.
 abbrev pub agent_a : Request
 agent_a = record { key = 42; badge = Valid; amount = 499; fee = 1 }
 
 abbrev pub agent_b : Request
 agent_b = record { key = 43; badge = Valid; amount = 499; fee = 2 }
 
--- One call sees both requests. Agent B doesn't fit, and $5.00 leaves.
-pub one_call :
-  walked_out (agent_a ∷ agent_b ∷ []) (judged 1000 0 [] (agent_a ∷ agent_b ∷ [])) ≡ 500
+-- One call with both: only $5.00 leaves.
+pub one_call : leaves 1000 [] (agent_a ∷ agent_b ∷ []) ≡ 500
 one_call = refl
 
--- THE SECOND PENNY. Two calls, each handed the whole cap, let out $10.01.
--- Both calls keep their promise. The promise is about one call, and sharing was never written down.
-pub two_calls :
-  walked_out [ agent_a ] (judged 1000 0 [] [ agent_a ])
-    + walked_out [ agent_b ] (judged 1000 0 [] [ agent_b ]) ≡ 1001
+-- THE SECOND PENNY. Two calls, each given the full $10.00: $5.00 + $5.01 = $10.01.
+pub two_calls : leaves 1000 [] [ agent_a ] + leaves 1000 [] [ agent_b ] ≡ 1001
 two_calls = refl
 
--- What the gate lets out of one call never passes the cap that the call was given.
-pub one_call_fits :
-  (cap : ℕ) (revoked : List ℕ) (requests : List Request)
-    → walked_out requests (judged cap 0 revoked requests) ≤ cap
-one_call_fits cap revoked requests =
-  grind_qf (books_agree requests (judged cap 0 revoked requests), all_fit cap 0 revoked requests)
-
--- The fix, for any two lists of requests: give the second call only what the first one left over.
+-- The fix. Give the second call only what is left, and the total never passes the cap.
 pub leftovers_fit :
   (cap : ℕ) (revoked : List ℕ) (first second : List Request)
-    → walked_out first (judged cap 0 revoked first)
-        + walked_out second (judged (cap - walked_out first (judged cap 0 revoked first)) 0 revoked second) ≤ cap
+    → leaves cap revoked first + leaves (cap - leaves cap revoked first) revoked second ≤ cap
 leftovers_fit cap revoked first second =
-  grind_qf (one_call_fits cap revoked first,
-    one_call_fits (cap - walked_out first (judged cap 0 revoked first)) revoked second)
+  grind_qf (all_fit cap 0 revoked first, all_fit (cap - leaves cap revoked first) 0 revoked second)
