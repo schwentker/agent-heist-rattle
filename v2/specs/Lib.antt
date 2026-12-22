@@ -43,3 +43,12 @@ abbrev pub loot : List Request → List Stamp → ℕ
 loot [] _ = 0
 loot (_ ∷ _) [] = 0
 loot (request ∷ rest) (stamp ∷ stamps) = taken stamp request + loot rest stamps
+
+-- The accountant. It adds up what really left, and it never reads `charge`.
+-- If the gate's own rule forgets the fee, this sum doesn't.
+abbrev pub walked_out : List Request → List Stamp → ℕ
+walked_out [] _ = 0
+walked_out (_ ∷ _) [] = 0
+walked_out (request ∷ rest) (Cleared ∷ stamps) = request.amount + request.fee + walked_out rest stamps
+walked_out (_ ∷ rest) (HumanCheck ∷ stamps) = walked_out rest stamps
+walked_out (_ ∷ rest) (Alarm ∷ stamps) = walked_out rest stamps

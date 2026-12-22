@@ -1,0 +1,3 @@
+# returns-no-stamps
+error: `heist` has goals that its tactic doesn't prove
+    goal returns-clause-exact, line 88 : ⟦result ≡ specs.heist cap 0 revoked.now requests.now⟧ where requests = args.requests, cap = args.cap, revoked = args.revoked, result = new.result

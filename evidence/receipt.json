@@ -2,7 +2,7 @@
   "note": "Hashes are computed after a proved build. `declared` lists the contracts named in the source, and `assumed` is written by hand. This receipt isn't signed.",
   "subject": {
     "name": "runner",
-    "sha256": "e8e004a6329ff87d965b59b5313debbd9ec27be6e99fd282f944402c6d0cc49c"
+    "sha256": "39af06942d2dd10992d119c5f6dc26eb621aeb63d34462ea0d7659b99a97d040"
   },
   "compiler": {
     "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
@@ -18,6 +18,7 @@
       "within_cap"
     ],
     "gate_v2": [
+      "audited",
       "exact",
       "loot_capped",
       "no_forgery",
@@ -33,18 +34,19 @@
     "Rattle's proof checker, front end, x86 and Linux models, and this compiler binary"
   ],
   "rules": {
-    "runner/src/main.rt": "5a879c308148fd60edb72360b32b63d8ed35cb832426fb1c78bf2cb629e0d94a",
+    "runner/src/main.rt": "67ef9c03e5fd71b8c8442ef316e44f54c3e387295ddc9bb331b2da3c983ca4df",
     "v1/specs/Lib.antt": "7b5efee47456eab007f30384f9d73e5fc04d451e38717250375d1cdcf6312a2a",
     "v1/src/lib.rt": "7f886b24f11e2679a61a353cf0669b141aaa06d95d97f298425eb4a5ef4c7a35",
-    "v2/specs/Lib.antt": "9ae6723fd69705a167cc065eedf8c6389d87c4197c67f0fb0bf1d56773a2419e",
-    "v2/src/lib.rt": "db7b77cc6358a937e7119bfc3cfa443e7d68234021e58bd87e77265ad03f981c"
+    "v2/specs/Lib.antt": "44c9fa125c084aedfc81243e733b960a7783c5e87377dacb527177a564519cab",
+    "v2/src/lib.rt": "260e6b709c46233d5e17e7fc45941f48532358c6aff8f9b00bbba931001003ed"
   },
   "proofs": {
     "v1/proofs/Invariants.antt": "b76b90b9bef36b727e71587e3b42e90870c6506bf144756c04f9c28e1023a933",
     "v1/proofs/Lib.antt": "b5c7ab09d68f123ddc749bc5a4f61d5266d9fe886aaf132e57a67644f4b6037b",
     "v1/proofs/Robbery.antt": "376ca84a79f26a42dfa753030dd999371b07bc06b1df557cf575a0c80457bae4",
     "v2/proofs/Invariants.antt": "a85c56c3ca47e26663718fe4556f1cba1a9055a179c19543ea8354d325e435a2",
-    "v2/proofs/Lib.antt": "25f81b5b61e28bc234676227fe234b690eac1ef9e54925c14fc90579954ff9b6"
+    "v2/proofs/Lib.antt": "8ce0f0c5470ad978258dae070918f18755760fd179632581e8b50b658ec77c70",
+    "v2/proofs/SecondPenny.antt": "b43f796be9bb7888944f5bceb1bc09d5d1ea5aa04838a949c806c81671fd5e27"
   },
   "build_files": {
     "v1/BUILD.bazel": "29deb91b71b97a5a8977e4154494990e9b0e2b9e520f12155f16715a9a4a5188",

@@ -1,7 +1,10 @@
 # patch, function whose proof has to break, goal that has to stay open
+# or: patch, lemma that has to break, the counterexample that Rattle has to find
 alarms-on-everyone        inspect  returns-clause-opens
 clears-unverified-badges  inspect  returns-clause-no_forgery
 forgets-the-fee           fits     returns
 forgets-the-fee           heist    loop-request-preserved
 forgets-to-count          heist    loop-request-preserved
 skips-the-revoked-list    inspect  returns-clause-no_revoked
+forgets-the-fee-in-the-rules  books_agree  `request.fee` = `1`
+returns-no-stamps         heist    returns-clause-exact

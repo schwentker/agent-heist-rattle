@@ -1,0 +1,100 @@
+--- a/src/lib.rt
++++ b/src/lib.rt
+@@ -57,42 +57,6 @@
+     ensures no_forgery { result ≡ types.Cleared → request.badge ≡ types.Valid }
+     ensures no_revoked { result ≡ types.Cleared → specs.on_list request.key revoked.now ≡ false }
+     ensures within_cap { result ≡ types.Cleared → spent + specs.charge request ≤ cap }
+-    ensures opens {
+-        request.badge ≡ types.Valid
+-            → specs.on_list request.key revoked.now ≡ false
+-            → spent + specs.charge request ≤ cap
+-            → result ≡ types.Cleared
+-    }
+-    ensures exact { result ≡ specs.stamp cap spent revoked.now request }
+ {
+-    if is_revoked(request.key, revoked) {
+-        return Stamp::Alarm;
+-    }
+-    if !fits(request, cap - spent) {
+-        return Stamp::Alarm;
+-    }
+-    match request.badge {
+-        Badge::Valid => Stamp::Cleared,
+-        Badge::Forged => Stamp::Alarm,
+-        Badge::Unverified => Stamp::HumanCheck,
+-    }
+-}
+-
+-/// A whole heist: any number of requests against one cap.
+-#[total]
+-pub fn heist(requests: &[Request], cap: u64, revoked: &[u32]) -> Vec<Stamp>
+-    ensures loot_capped { specs.loot requests.now result ≤ cap }
+-    ensures audited { specs.walked_out requests.now result ≤ cap }
+-    ensures exact { result ≡ specs.heist cap 0 revoked.now requests.now }
+-{
+-    let mut stamps = Vec::new();
+-    let mut spent: u64 = 0;
+-    for &request in requests {
+-        let stamp = inspect(request, cap, spent, revoked);
+-        if let Stamp::Cleared = stamp {
+-            spent += request.amount + request.fee;
+-        }
+-        stamps.push(stamp);
+-    }
+-    stamps
++    Stamp::Alarm
+ }
+--- a/proofs/Lib.antt
++++ b/proofs/Lib.antt
+@@ -4,7 +4,6 @@
+ pub mod SecondPenny
+ 
+ from Rattle.core.specs.Lemmas.Auto use auto
+-from Rattle.gate_v2.crate.needs use heist-returns-clause-audited-goal, heist-returns-clause-loot_capped-goal
+ from Rattle.gate_v2.specs use charge, heist as judged, loot, on_list, stamp, taken, walked_out
+ from Rattle.gate_v2.types use Alarm, Cleared, Forged, HumanCheck, Request, Stamp, Unverified, Valid
+ from std.List use append-nil, append_assoc
+@@ -41,17 +40,3 @@
+ books_agree (request ∷ rest) (Alarm ∷ stamps) = grind (books_agree rest stamps)
+ 
+ pub ruleset default_tactic = (auto, append-nil, append_assoc)
+-
+--- The code's stamps are the spec's stamps, and those fit.
+-pub heist-returns-clause-loot_capped {𝓁} : heist-returns-clause-loot_capped-goal {𝓁}
+-heist-returns-clause-loot_capped known =
+-  grind (append-nil, known.loop-request.invariant,
+-    all_fit known.args.cap 0 known.args.revoked.now known.args.requests.now)
+-
+--- The accountant's sum fits too, for the stamps that the code really returns.
+-pub heist-returns-clause-audited {𝓁} : heist-returns-clause-audited-goal {𝓁}
+-heist-returns-clause-audited known =
+-  grind (append-nil, known.loop-request.invariant,
+-    books_agree known.args.requests.now
+-      (judged known.args.cap 0 known.args.revoked.now known.args.requests.now),
+-    all_fit known.args.cap 0 known.args.revoked.now known.args.requests.now)
+--- a/proofs/Invariants.antt
++++ b/proofs/Invariants.antt
+@@ -1,8 +1,8 @@
+ from RattleGenerated.Prelude use ThisTarget
+ mod invariants ⦃this_target : ThisTarget⦄ where
+ 
+-from Rattle.gate_v2.crate.given use heist-given, is_revoked-given
+-from Rattle.gate_v2.specs use heist as judged, on_list
++from Rattle.gate_v2.crate.given use is_revoked-given
++from Rattle.gate_v2.specs use on_list
+ from Prim.Native.Nat use suc, zero
+ from RattleGenerated.Prelude use
+     Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, not, refl, take, true, ℕ,
+@@ -13,12 +13,3 @@
+ is_revoked = record {
+   loop-entry = λ now. on_list now.key now.entry-iterator ≡ on_list now.key now.revoked.now;
+ }
+-
+--- The stamps so far, and then the rest judged from here, are the whole heist.
+-abbrev pub heist {𝓁} : heist-given {𝓁, _}
+-heist = record {
+-  loop-request = λ now.
+-    (now.spent ≤ now.cap)
+-      × (now.stamps ++ judged now.cap now.spent now.revoked.now now.request-iterator
+-          ≡ judged now.cap 0 now.revoked.now now.requests.now);
+-}

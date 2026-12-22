@@ -1,3 +1,3 @@
 # forgets-to-count
 error: `heist` has goals that its tactic doesn't prove
-    goal loop-request-preserved, line 89 : heist.loop-request { this-call = this-call; args = args; requests = args.requests; cap = args.cap; revoked = args.revoked; stamps = borrow-push.new; spent = 0; request-iterator = borrow-next.new; stamps-initial = new-stamps.result; request-iterator-initial = into_iter.result; target = target; }
+    goal loop-request-preserved, line 90 : heist.loop-request { this-call = this-call; args = args; requests = args.requests; cap = args.cap; revoked = args.revoked; stamps = borrow-push.new; spent = 0; request-iterator = borrow-next.new; stamps-initial = new-stamps.result; request-iterator-initial = into_iter.result; target = target; }

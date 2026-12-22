@@ -82,6 +82,7 @@ pub fn inspect(request: Request, cap: u64, spent: u64, revoked: &[u32]) -> Stamp
 #[total]
 pub fn heist(requests: &[Request], cap: u64, revoked: &[u32]) -> Vec<Stamp>
     ensures loot_capped { specs.loot requests.now result ≤ cap }
+    ensures audited { specs.walked_out requests.now result ≤ cap }
     ensures exact { result ≡ specs.heist cap 0 revoked.now requests.now }
 {
     let mut stamps = Vec::new();

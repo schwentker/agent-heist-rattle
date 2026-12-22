@@ -5,54 +5,116 @@
 <title>Agent Heist Rattle</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050807">
-<meta name="description" content="Two vault gates, both proved. One still gets robbed, because its spec forgot the fees.">
+<meta name="description" content="An agent wants to spend from your vault. Its badge is valid. Would you have stopped it?">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="tape" aria-hidden="true"></div>
 <main>
-  <header>
-    <p class="brand">Agent Heist <span>Rattle</span></p>
-    <h1 hidden>The proof passed.<br>The vault got robbed.</h1>
-    <p class="lead">Two vault gates. Rattle checked the proofs of both, for any list of requests. Here they get the same five and the same $10.00 cap.</p>
-  </header>
+  <p class="brand">Agent Heist <span>Rattle</span></p>
+  <div id="error" role="alert"></div>
 
-  <section class="desk" aria-live="polite">
-    <div class="ticket" id="ticket"></div>
-    <div class="controls">
-      <button id="next" class="go">Send the first request</button>
-      <button id="reset">Start over</button>
+  <section class="ask" id="ask">
+    <h1>Would you have stopped Lola?</h1>
+    <p class="lead">You guard a vault that AI agents can spend from. Lola is at the door.</p>
+    <dl id="facts"></dl>
+    <div class="controls" id="choices">
+      <button data-stamp="CLEARED">A. Clear</button>
+      <button data-stamp="ALARM">B. Alarm</button>
+      <button data-stamp="HUMAN CHECK">C. Human check</button>
     </div>
+    <p><button id="skip" class="link">Skip to the evidence</button></p>
+    <noscript><p>This page needs JavaScript. The whole story is in the <a href="https://github.com/schwentker/agent-heist-rattle#readme">README</a>.</p></noscript>
   </section>
 
-  <section class="vaults">
-    <article class="vault" id="v1">
-      <h2>Version 1</h2>
-      <pre class="spec"><i>-- what a cleared request takes</i>
+  <div id="rest" hidden>
+    <header>
+      <h1 id="headline" tabindex="-1">The proof passed.<br>The vault got robbed.</h1>
+      <p class="lead" id="verdict"></p>
+      <p class="lead">Both versions are vault gates written in Rattle, where the compiler checks proofs about your code. Both proofs hold for any list of requests. Send them the same five and watch the money.</p>
+    </header>
+
+    <section class="desk" aria-live="polite">
+      <div class="ticket" id="ticket"></div>
+      <div class="controls">
+        <button id="next" class="go">Send the first request</button>
+        <button id="reset">Start over</button>
+      </div>
+    </section>
+
+    <section class="vaults">
+      <article class="vault" id="v1">
+        <h2>Version 1</h2>
+        <pre class="spec"><i>-- what a cleared request takes</i>
 charge request = request.amount</pre>
-      <div class="total"><b>$0.00</b><span>left the vault</span></div>
-      <div class="meter"><i class="fill"></i><i class="cap"></i></div>
-      <ol class="log"></ol>
-      <p class="end" hidden></p>
-    </article>
-    <article class="vault" id="v2">
-      <h2>Version 2</h2>
-      <pre class="spec"><i>-- what a cleared request takes</i>
+        <div class="total"><b>$0.00</b><span>left the vault</span></div>
+        <div class="meter"><i class="fill"></i><i class="cap"></i></div>
+        <ol class="log"></ol>
+        <p class="end" hidden></p>
+      </article>
+      <article class="vault" id="v2">
+        <h2>Version 2</h2>
+        <pre class="spec"><i>-- what a cleared request takes</i>
 charge request = request.amount <mark>+ request.fee</mark></pre>
-      <div class="total"><b>$0.00</b><span>left the vault</span></div>
-      <div class="meter"><i class="fill"></i><i class="cap"></i></div>
-      <ol class="log"></ol>
-      <p class="end" hidden></p>
-    </article>
-  </section>
+        <div class="total"><b>$0.00</b><span>left the vault</span></div>
+        <div class="meter"><i class="fill"></i><i class="cap"></i></div>
+        <ol class="log"></ol>
+        <p class="end" hidden></p>
+      </article>
+    </section>
 
-  <section class="why">
-    <h2>What went wrong</h2>
-    <p>Both versions prove the same sentence: <strong>total loot never exceeds the cap</strong>. In version 1, "loot" is defined as the amount and leaves out the fee. The checker did its job. The definition was wrong.</p>
-    <p>Put version 1's code under version 2's definition and the build fails. The error is saved in <code>evidence/</code>.</p>
-    <p class="mute">This page only replays the output of the compiled gates. It makes no decisions. Rattle is an unaudited research preview, so please don't guard real money with this.</p>
-  </section>
+    <section class="why">
+      <h2>The first penny</h2>
+      <p>Both versions prove the same sentence: <strong>total loot never exceeds the cap</strong>. In version 1, "loot" is defined as the amount and leaves out the fee. The checker did its job. The definition was wrong.</p>
+    </section>
+
+    <section class="second" id="second">
+      <h2>The second penny</h2>
+      <p class="lead">Can you rob version 2 without changing a line of Rattle? Two agents were meant to share one <span id="budget"></span> budget. <span id="wants"></span></p>
+      <p><button id="send" class="go">Send both agents</button></p>
+      <div id="outcome" tabindex="-1" hidden>
+        <div class="calls" id="calls"></div>
+        <p><strong>Two calls:</strong> each one kept its promise. Version 2's promise is about one call. That the two agents share a budget was never written down, so nothing checked it.</p>
+        <p><strong>Two calls, one budget:</strong> the second call gets only what the first one left over. Rattle proves that this stays under the cap for any two lists of requests.</p>
+      </div>
+    </section>
+
+    <section class="proof">
+      <h2>Show me the proof</h2>
+      <details>
+        <summary><b>Plain English</b> What did we promise?</summary>
+        <p>In one call, the money that leaves the vault is never more than the cap. That counts every cleared amount and every fee, for any list of requests.</p>
+        <p>We didn't promise anything about two calls, about who set the cap, or about whether the fee we were told is the real one.</p>
+      </details>
+      <details>
+        <summary><b>Rattle</b> Where did we promise it?</summary>
+        <pre class="spec">ensures audited { specs.walked_out requests.now result ≤ cap }</pre>
+        <ul>
+          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/src/lib.rt#L85" data-line="ensures audited {">The promise, next to the code</a></li>
+          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/specs/Lib.antt#L49" data-line="abbrev pub walked_out">What "walked out" means</a>: an accountant's sum that never uses the gate's own rule</li>
+          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v1/specs/Lib.antt#L10" data-line="charge request = request.amount">Version 1's rule, which forgets the fee</a></li>
+          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/proofs/SecondPenny.antt#L26" data-line="pub two_calls :">The second penny, as a theorem</a></li>
+        </ul>
+      </details>
+      <details>
+        <summary><b>Evidence</b> What did the checker accept or refuse?</summary>
+        <p>We took the fee out of version 2's code and out of its rule. The accountant's proof broke, and Rattle named a counterexample by itself: a fee of one cent.</p>
+        <pre class="spec">at `request.fee` = `1`</pre>
+        <ul>
+          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/evidence/forgets-the-fee-in-the-rules.txt">That refusal</a>, and <a href="https://github.com/schwentker/agent-heist-rattle/tree/main/evidence">the refusals for the other planted bugs</a></li>
+          <li><a href="https://github.com/schwentker/agent-heist-rattle/tree/main/passes-but">Proofs that pass and still let you down</a></li>
+          <li><a href="https://github.com/schwentker/agent-heist-rattle/actions/workflows/verify.yml">Every check, run by GitHub after each push</a></li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="why">
+      <h2>Can you rob my vault?</h2>
+      <p>Find a way for more money to leave than its owner intended while every proof still passes. <a href="https://github.com/schwentker/agent-heist-rattle#can-you-rob-my-vault">Here's the challenge.</a></p>
+      <p class="mute">This page only replays the output of the compiled gates. It makes no decisions. Rattle is an unaudited research preview, so please don't guard real money with this.</p>
+    </section>
+  </div>
 </main>
 <script src="heist.js"></script>
 <script src="replay.js"></script>

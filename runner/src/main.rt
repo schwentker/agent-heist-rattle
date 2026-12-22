@@ -58,6 +58,33 @@ fn play_v2() -> Vec<&'static str> {
     names
 }
 
+/// The second heist. Two agents were meant to share one cap. Version 2 judges both, unchanged.
+const AGENT_A: gate_v2::Request =
+    gate_v2::Request { key: 42, badge: gate_v2::Badge::Valid, amount: 499, fee: 1 };
+const AGENT_B: gate_v2::Request =
+    gate_v2::Request { key: 43, badge: gate_v2::Badge::Valid, amount: 499, fee: 2 };
+
+/// One call to version 2. Prints its stamps and what left, and returns what left.
+fn call(name: &'static str, cap: u64, requests: &[gate_v2::Request], comma: &'static str) -> u64 {
+    let mut gone = 0;
+    print!("  {{\"call\": \"{name}\", \"cap\": {cap}, \"stamps\": [");
+    let stamps = gate_v2::heist(requests, cap, &REVOKED);
+    for i in 0..stamps.len() {
+        let stamp = match stamps[i] {
+            gate_v2::Stamp::Cleared => {
+                gone += requests[i].amount + requests[i].fee;
+                "CLEARED"
+            }
+            gate_v2::Stamp::HumanCheck => "HUMAN CHECK",
+            gate_v2::Stamp::Alarm => "ALARM",
+        };
+        let gap = if i > 0 { ", " } else { "" };
+        print!("{gap}\"{stamp}\"");
+    }
+    println!("], \"gone\": {gone}}}{comma}");
+    gone
+}
+
 fn main() {
     let first = play_v1();
     let second = play_v2();
@@ -79,5 +106,16 @@ fn main() {
         let comma = if i + 1 < HEIST.len() { "," } else { "" };
         println!("  {{\"who\": \"{who}\", \"key\": {key}, \"badge\": \"{badge}\", \"amount\": {amount}, \"fee\": {fee}, \"v1\": \"{one}\", \"v2\": \"{two}\", \"gone_v1\": {gone_first}, \"gone_v2\": {gone_second}}}{comma}");
     }
+    println!("], \"agents\": [");
+    for (who, agent, comma) in [("Agent A", AGENT_A, ","), ("Agent B", AGENT_B, "")] {
+        let (key, amount, fee) = (agent.key, agent.amount, agent.fee);
+        println!("  {{\"who\": \"{who}\", \"key\": {key}, \"amount\": {amount}, \"fee\": {fee}}}{comma}");
+    }
+    println!("], \"calls\": [");
+    call("together", CAP, &[AGENT_A, AGENT_B], ",");
+    let gone = call("a_alone", CAP, &[AGENT_A], ",");
+    call("b_alone", CAP, &[AGENT_B], ",");
+    // The fix: B's call gets only what A's call left over.
+    call("b_leftovers", CAP - gone, &[AGENT_B], "");
     println!("]}}");
 }

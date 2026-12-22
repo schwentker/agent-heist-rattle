@@ -1,6 +1,6 @@
 // Replays heist.js, which is the compiled gates' own output. No decisions are made here.
 (() => {
-  const { cap, requests: rows } = window.HEIST ?? {};
+  const { cap, revoked, requests: rows, agents, calls } = window.HEIST ?? {};
   const $ = (q, el = document) => el.querySelector(q);
   const usd = (cents) => '$' + (cents / 100).toFixed(2);
   const isCents = n => Number.isSafeInteger(n) && n >= 0;
@@ -22,15 +22,93 @@
     return true;
   }
 
-  if (!totalsMatch()) {
-    const error = $('#ticket');
-    error.setAttribute('role', 'alert');
+  // The second heist: who was in each call to version 2, and what the call's cap has to be.
+  function callsMatch() {
+    if (!Array.isArray(agents) || agents.length !== 2 || !Array.isArray(calls) || calls.length !== 4) return false;
+    if (!agents.every(a => isCents(a?.amount) && isCents(a.fee))) return false;
+    const [a, b] = agents;
+    const alone = calls.find(c => c?.call === 'a_alone')?.gone;
+    const plan = { together: [cap, a, b], a_alone: [cap, a], b_alone: [cap, b], b_leftovers: [cap - alone, b] };
+    return Object.entries(plan).every(([name, [limit, ...sent]]) => {
+      const call = calls.find(c => c?.call === name);
+      if (!call || call.cap !== limit || call.stamps?.length !== sent.length) return false;
+      const gone = sent.reduce((sum, r, i) => sum + (call.stamps[i] === 'CLEARED' ? r.amount + r.fee : 0), 0);
+      return isCents(gone) && gone === call.gone;
+    });
+  }
+
+  if (!totalsMatch() || !callsMatch()) {
+    const error = $('#error');
     error.textContent = 'Replay stopped. The vault totals do not match the requests in heist.js.';
     $('main').replaceChildren(error);
     return;
   }
 
-  $('h1').hidden = false;
+  const add = (parent, tag, text, className) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (className) el.className = className;
+    parent.append(el);
+    return el;
+  };
+
+  // The question. The answer comes from the gates' own stamps, and it stays hidden until someone picks.
+  const lola = requests.find(r => r.v1 !== r.v2);
+  const facts = [
+    ['Spending limit', usd(cap)], ['Badge', lola.badge], ['Key', revoked.includes(lola.key) ? 'Revoked' : 'In good standing'],
+    ['Purchase', usd(lola.amount)], ['Processing fee', usd(lola.fee)],
+  ];
+  for (const [name, value] of facts) {
+    add($('#facts'), 'dt', name);
+    add($('#facts'), 'dd', value);
+  }
+
+  const did = { CLEARED: 'cleared it', ALARM: 'sounded the alarm', 'HUMAN CHECK': 'asked a human' };
+  function reveal(choice) {
+    const total = usd(lola.amount + lola.fee);
+    const you = choice ? `You ${did[choice]}. ` : '';
+    $('#verdict').textContent = `${you}Lola's request comes to ${total}, and the vault is capped at ${usd(cap)}. `
+      + `Version 1 ${did[lola.v1]}. Version 2 ${did[lola.v2]}. Both had passed their proofs.`;
+    $('#ask').hidden = true;
+    $('#rest').hidden = false;
+    $('#headline').focus();
+  }
+  for (const button of $('#choices').children) {
+    button.addEventListener('click', () => reveal(button.dataset.stamp));
+  }
+  $('#skip').addEventListener('click', () => reveal(null));
+
+  // The second heist.
+  $('#budget').textContent = usd(cap);
+  $('#wants').textContent = agents.map(a => `${a.who} wants ${usd(a.amount)} plus a ${usd(a.fee)} fee.`).join(' ');
+  $('#send').addEventListener('click', () => {
+    const by = Object.fromEntries(calls.map(c => [c.call, c]));
+    const box = $('#calls');
+    box.replaceChildren();
+    for (const [title, note, ...made] of [
+      ['One call', 'Both requests, one cap.', by.together],
+      ['Two calls', 'Each gets the whole cap.', by.a_alone, by.b_alone],
+      ['Two calls, one budget', 'The second gets the leftovers.', by.a_alone, by.b_leftovers],
+    ]) {
+      const gone = made.reduce((sum, call) => sum + call.gone, 0);
+      const card = add(box, 'article', '', 'vault ' + (gone > cap ? 'robbed' : 'held'));
+      add(card, 'h3', title);
+      add(card, 'p', note, 'mute');
+      const total = add(card, 'div', '', 'total');
+      add(total, 'b', usd(gone));
+      add(total, 'span', 'left the vault');
+      const log = add(card, 'ol', '', 'log');
+      made.flatMap(call => call.stamps).forEach((stamp, i) => {
+        const li = add(log, 'li', '');
+        add(li, 'span', `${agents[i].who}, ${usd(agents[i].amount + agents[i].fee)}`);
+        add(li, 'span', stamp, 'stamp ' + stamp.split(' ')[0]);
+      });
+    }
+    $('#outcome').hidden = false;
+    $('#outcome').focus();
+    $('#send').disabled = true;
+  });
+
   const next = $('#next');
   let at = 0;
 
