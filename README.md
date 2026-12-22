@@ -229,8 +229,6 @@ verify.sh   does all of it
 
 This is a side door into [Agent Heist](https://agent-heist.fly.dev/), a game where a crowd tries to trick AI agents and a vault decides what gets through. The gate here keeps that game's rule: any failure sounds the alarm, any doubt waits for a human, and only a clean request is cleared.
 
-An experiment by Robert Schwentker at [Sandbox Labs AI](https://sandboxlabs.ai).
-
-Built with Claude Code. Reviewed with OpenAI Codex, which also wrote the replay's first checks and tests. The gates are formally checked by Rattle.
+An experiment built with Claude Code. Reviewed with OpenAI Codex, which also wrote the replay's first checks and tests. The gates are formally checked by Rattle.
 
 Apache-2.0.
