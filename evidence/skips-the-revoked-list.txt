@@ -1,0 +1,4 @@
+# skips-the-revoked-list
+error: `inspect` has goals that its tactic doesn't prove
+    goal returns-clause-no_revoked, line 75 : ⟦result ≡ types.Cleared → specs.on_list request.key revoked.now ≡ false⟧ where request = args.request, revoked = args.revoked, result = match-badge.value
+    goal returns-clause-exact, line 75 : ⟦result ≡ specs.stamp cap spent revoked.now request⟧ where request = args.request, cap = args.cap, spent = args.spent, revoked = args.revoked, result = match-badge.value

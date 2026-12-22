@@ -1,0 +1,11 @@
+--- a/src/lib.rt
++++ b/src/lib.rt
+@@ -74,7 +74,7 @@
+     match request.badge {
+         Badge::Valid => Stamp::Cleared,
+         Badge::Forged => Stamp::Alarm,
+-        Badge::Unverified => Stamp::HumanCheck,
++        Badge::Unverified => Stamp::Cleared,
+     }
+ }
+ 

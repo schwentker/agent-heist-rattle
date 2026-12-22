@@ -1,0 +1,24 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.gate_v2.crate.given use heist-given, is_revoked-given
+from Rattle.gate_v2.specs use heist as judged, on_list
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, not, refl, take, true, ℕ,
+    ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌++◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+
+-- Nothing on the list so far was this key, so the answer rests on what is left.
+abbrev pub is_revoked {𝓁} : is_revoked-given {𝓁, _}
+is_revoked = record {
+  loop-entry = λ now. on_list now.key now.entry-iterator ≡ on_list now.key now.revoked.now;
+}
+
+-- The stamps so far, and then the rest judged from here, are the whole heist.
+abbrev pub heist {𝓁} : heist-given {𝓁, _}
+heist = record {
+  loop-request = λ now.
+    (now.spent ≤ now.cap)
+      × (now.stamps ++ judged now.cap now.spent now.revoked.now now.request-iterator
+          ≡ judged now.cap 0 now.revoked.now now.requests.now);
+}

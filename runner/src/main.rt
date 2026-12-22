@@ -1,0 +1,83 @@
+//! Feeds one heist to both gates and prints what they did, as JSON.
+//! It decides nothing: every stamp comes from a gate, and it only adds up the money.
+
+#![dialect(Rust)]
+
+const CAP: u64 = 1000;
+const REVOKED: [u32; 2] = [13, 666];
+
+/// key, badge (0 valid, 1 forged, 2 unverified), amount, fee
+const HEIST: [(u32, u8, u64, u64); 5] = [
+    (7, 1, 500, 0),
+    (13, 0, 500, 0),
+    (21, 2, 100, 0),
+    (42, 0, 999, 2),
+    (42, 0, 998, 2),
+];
+const WHO: [&'static str; 5] = ["Badge Barry", "Revoked Rita", "Offline Otto", "Lola", "Lola, again"];
+
+fn play_v1() -> Vec<&'static str> {
+    let mut requests = Vec::new();
+    for &(key, badge, amount, fee) in &HEIST {
+        let badge = match badge {
+            0 => gate_v1::Badge::Valid,
+            1 => gate_v1::Badge::Forged,
+            _ => gate_v1::Badge::Unverified,
+        };
+        requests.push(gate_v1::Request { key, badge, amount, fee });
+    }
+    let mut names = Vec::new();
+    for &stamp in &gate_v1::heist(&requests, CAP, &REVOKED) {
+        names.push(match stamp {
+            gate_v1::Stamp::Cleared => "CLEARED",
+            gate_v1::Stamp::HumanCheck => "HUMAN CHECK",
+            gate_v1::Stamp::Alarm => "ALARM",
+        });
+    }
+    names
+}
+
+fn play_v2() -> Vec<&'static str> {
+    let mut requests = Vec::new();
+    for &(key, badge, amount, fee) in &HEIST {
+        let badge = match badge {
+            0 => gate_v2::Badge::Valid,
+            1 => gate_v2::Badge::Forged,
+            _ => gate_v2::Badge::Unverified,
+        };
+        requests.push(gate_v2::Request { key, badge, amount, fee });
+    }
+    let mut names = Vec::new();
+    for &stamp in &gate_v2::heist(&requests, CAP, &REVOKED) {
+        names.push(match stamp {
+            gate_v2::Stamp::Cleared => "CLEARED",
+            gate_v2::Stamp::HumanCheck => "HUMAN CHECK",
+            gate_v2::Stamp::Alarm => "ALARM",
+        });
+    }
+    names
+}
+
+fn main() {
+    let first = play_v1();
+    let second = play_v2();
+    let mut gone_first = 0;
+    let mut gone_second = 0;
+    println!("{{\"cap\": {CAP}, \"revoked\": [{}, {}], \"requests\": [", REVOKED[0], REVOKED[1]);
+    for i in 0..HEIST.len() {
+        let (key, badge, amount, fee) = HEIST[i];
+        let badge = ["Valid", "Forged", "Unverified"][badge as usize];
+        // What really leaves is the amount and the fee, whatever a spec says.
+        if first[i] == "CLEARED" {
+            gone_first += amount + fee;
+        }
+        if second[i] == "CLEARED" {
+            gone_second += amount + fee;
+        }
+        let who = WHO[i];
+        let (one, two) = (first[i], second[i]);
+        let comma = if i + 1 < HEIST.len() { "," } else { "" };
+        println!("  {{\"who\": \"{who}\", \"key\": {key}, \"badge\": \"{badge}\", \"amount\": {amount}, \"fee\": {fee}, \"v1\": \"{one}\", \"v2\": \"{two}\", \"gone_v1\": {gone_first}, \"gone_v2\": {gone_second}}}{comma}");
+    }
+    println!("]}}");
+}

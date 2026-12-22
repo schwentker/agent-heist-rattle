@@ -1,0 +1,11 @@
+"""Agent Heist Rattle: two proved vault gates, and one robbery."""
+
+module(name = "agent_heist_rattle")
+
+bazel_dep(name = "rattle")
+
+# A checkout of github.com/anthropics/rattle beside this folder, with a compiler in rattle/rattle/build/rattle.
+local_path_override(
+    module_name = "rattle",
+    path = "../rattle/rattle",
+)

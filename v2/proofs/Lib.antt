@@ -1,0 +1,38 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.gate_v2.crate.needs use heist-returns-clause-loot_capped-goal
+from Rattle.gate_v2.specs use charge, heist as judged, loot, on_list, stamp, taken
+from Rattle.gate_v2.types use Alarm, Cleared, Forged, HumanCheck, Request, Unverified, Valid
+from std.List use append-nil, append_assoc
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, not, refl, take, true, ℕ,
+    ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌++◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+
+-- One request can't push the total past the cap.
+pub one_fits :
+  (cap spent : ℕ) (revoked : List ℕ) (request : Request) → spent ≤ cap
+    → spent + taken (stamp cap spent revoked request) request ≤ cap
+one_fits cap spent revoked request within = grind
+
+-- So no list of requests can, by induction on the list.
+pub all_fit :
+  (cap spent : ℕ) (revoked : List ℕ) (requests : List Request) → spent ≤ cap
+    → spent + loot requests (judged cap spent revoked requests) ≤ cap
+all_fit cap spent revoked [] within = grind
+all_fit cap spent revoked (request ∷ rest) within =
+  let step : spent + taken (stamp cap spent revoked request) request ≤ cap
+        = one_fits cap spent revoked request within in
+  grind_qf
+    (step, all_fit cap (spent + taken (stamp cap spent revoked request) request) revoked rest step)
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc)
+
+
+-- The code's stamps are the spec's stamps, and those fit.
+pub heist-returns-clause-loot_capped {𝓁} : heist-returns-clause-loot_capped-goal {𝓁}
+heist-returns-clause-loot_capped known =
+  grind (append-nil, known.loop-request.invariant,
+    all_fit known.args.cap 0 known.args.revoked.now known.args.requests.now)

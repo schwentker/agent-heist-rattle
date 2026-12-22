@@ -1,0 +1,4 @@
+# alarms-on-everyone
+error: `inspect` has goals that its tactic doesn't prove
+    goal returns-clause-opens, line 78 : ⟦request.badge ≡ types.Valid → specs.on_list request.key revoked.now ≡ false → spent + specs.charge request ≤ cap → result ≡ types.Cleared⟧ where request = args.request, cap = args.cap, spent = args.spent, revoked = args.revoked, result = match-badge.value
+    goal returns-clause-exact, line 78 : ⟦result ≡ specs.stamp cap spent revoked.now request⟧ where request = args.request, cap = args.cap, spent = args.spent, revoked = args.revoked, result = match-badge.value

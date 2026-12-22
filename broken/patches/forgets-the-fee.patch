@@ -1,0 +1,23 @@
+--- a/src/lib.rt
++++ b/src/lib.rt
+@@ -44,10 +44,7 @@
+ pub fn fits(request: Request, left: u64) -> bool
+     ensures { result ≡ leb (specs.charge request) left }
+ {
+-    if request.amount > left {
+-        return false;
+-    }
+-    request.fee <= left - request.amount
++    request.amount <= left
+ }
+ 
+ /// One request at the vault door.
+@@ -89,7 +86,7 @@
+     for &request in requests {
+         let stamp = inspect(request, cap, spent, revoked);
+         if let Stamp::Cleared = stamp {
+-            spent += request.amount + request.fee;
++            spent += request.amount;
+         }
+         stamps.push(stamp);
+     }

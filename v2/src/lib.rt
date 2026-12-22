@@ -1,0 +1,97 @@
+//! The vault gate. Every contract below is checked, for every input.
+
+#![targets("x86_64-linux")]
+
+/// What the badge reader said. The gate is told this. It does not check a signature itself.
+#[derive(Clone, Copy)]
+pub enum Badge {
+    Valid,
+    Forged,
+    /// The reader was down or gave no answer.
+    Unverified,
+}
+
+#[derive(Clone, Copy)]
+pub enum Stamp {
+    Cleared,
+    HumanCheck,
+    Alarm,
+}
+
+/// Money is in cents.
+#[derive(Clone, Copy)]
+pub struct Request {
+    pub key: u32,
+    pub badge: Badge,
+    pub amount: u64,
+    pub fee: u64,
+}
+
+#[total]
+pub fn is_revoked(key: u32, revoked: &[u32]) -> bool
+    ensures { result ≡ specs.on_list key revoked.now }
+{
+    for &entry in revoked {
+        if entry == key {
+            return true;
+        }
+    }
+    false
+}
+
+/// Does the charge fit in what is left? It subtracts, so huge numbers can't wrap around.
+#[total]
+pub fn fits(request: Request, left: u64) -> bool
+    ensures { result ≡ leb (specs.charge request) left }
+{
+    if request.amount > left {
+        return false;
+    }
+    request.fee <= left - request.amount
+}
+
+/// One request at the vault door.
+#[total]
+pub fn inspect(request: Request, cap: u64, spent: u64, revoked: &[u32]) -> Stamp
+    requires { spent ≤ cap }
+    ensures no_forgery { result ≡ types.Cleared → request.badge ≡ types.Valid }
+    ensures no_revoked { result ≡ types.Cleared → specs.on_list request.key revoked.now ≡ false }
+    ensures within_cap { result ≡ types.Cleared → spent + specs.charge request ≤ cap }
+    ensures opens {
+        request.badge ≡ types.Valid
+            → specs.on_list request.key revoked.now ≡ false
+            → spent + specs.charge request ≤ cap
+            → result ≡ types.Cleared
+    }
+    ensures exact { result ≡ specs.stamp cap spent revoked.now request }
+{
+    if is_revoked(request.key, revoked) {
+        return Stamp::Alarm;
+    }
+    if !fits(request, cap - spent) {
+        return Stamp::Alarm;
+    }
+    match request.badge {
+        Badge::Valid => Stamp::Cleared,
+        Badge::Forged => Stamp::Alarm,
+        Badge::Unverified => Stamp::HumanCheck,
+    }
+}
+
+/// A whole heist: any number of requests against one cap.
+#[total]
+pub fn heist(requests: &[Request], cap: u64, revoked: &[u32]) -> Vec<Stamp>
+    ensures loot_capped { specs.loot requests.now result ≤ cap }
+    ensures exact { result ≡ specs.heist cap 0 revoked.now requests.now }
+{
+    let mut stamps = Vec::new();
+    let mut spent: u64 = 0;
+    for &request in requests {
+        let stamp = inspect(request, cap, spent, revoked);
+        if let Stamp::Cleared = stamp {
+            spent += request.amount + request.fee;
+        }
+        stamps.push(stamp);
+    }
+    stamps
+}

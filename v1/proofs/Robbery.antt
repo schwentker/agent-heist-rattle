@@ -1,0 +1,25 @@
+from RattleGenerated.Prelude use ThisTarget
+mod Robbery ⦃this_target : ThisTarget⦄ where
+
+from Rattle.gate_v1.specs use heist as judged
+from Rattle.gate_v1.types use Alarm, Badge, Cleared, HumanCheck, Request, Stamp, Valid
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, not, refl, take, true, ℕ,
+    ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌++◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+
+-- What really leaves: the amount and the fee of every cleared request.
+abbrev pub walked_out : List Request → List Stamp → ℕ
+walked_out [] _ = 0
+walked_out (_ ∷ _) [] = 0
+walked_out (request ∷ rest) (Cleared ∷ stamps) = request.amount + request.fee + walked_out rest stamps
+walked_out (_ ∷ rest) (HumanCheck ∷ stamps) = walked_out rest stamps
+walked_out (_ ∷ rest) (Alarm ∷ stamps) = walked_out rest stamps
+
+-- Lola asks for $9.99, and the fee is 2 cents.
+abbrev pub lola : Request
+lola = record { key = 42; badge = Valid; amount = 999; fee = 2 }
+
+-- The robbery is a theorem too: $10.01 leaves a vault that is capped at $10.00.
+pub robbed : walked_out [ lola ] (judged 1000 0 [] [ lola ]) ≡ 1001
+robbed = refl

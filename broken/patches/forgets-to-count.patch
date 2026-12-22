@@ -1,0 +1,15 @@
+--- a/src/lib.rt
++++ b/src/lib.rt
+@@ -85,11 +85,10 @@
+     ensures exact { result ≡ specs.heist cap 0 revoked.now requests.now }
+ {
+     let mut stamps = Vec::new();
+-    let mut spent: u64 = 0;
++    let spent: u64 = 0;
+     for &request in requests {
+         let stamp = inspect(request, cap, spent, revoked);
+         if let Stamp::Cleared = stamp {
+-            spent += request.amount + request.fee;
+         }
+         stamps.push(stamp);
+     }

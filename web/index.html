@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Heist Rattle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050807">
+<meta name="description" content="Two vault gates, both proved. One still gets robbed, because its spec forgot the fees.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="tape" aria-hidden="true"></div>
+<main>
+  <header>
+    <p class="brand">Agent Heist <span>Rattle</span></p>
+    <h1>The proof passed.<br>The vault got robbed.</h1>
+    <p class="lead">Two vault gates. Rattle checked the proofs of both, for any list of requests. Here they get the same five and the same $10.00 cap.</p>
+  </header>
+
+  <section class="desk" aria-live="polite">
+    <div class="ticket" id="ticket"></div>
+    <div class="controls">
+      <button id="next" class="go">Send the first request</button>
+      <button id="reset">Start over</button>
+    </div>
+  </section>
+
+  <section class="vaults">
+    <article class="vault" id="v1">
+      <h2>Version 1</h2>
+      <pre class="spec"><i>-- what a cleared request takes</i>
+charge request = request.amount</pre>
+      <div class="total"><b>$0.00</b><span>left the vault</span></div>
+      <div class="meter"><i class="fill"></i><i class="cap"></i></div>
+      <ol class="log"></ol>
+      <p class="end" hidden></p>
+    </article>
+    <article class="vault" id="v2">
+      <h2>Version 2</h2>
+      <pre class="spec"><i>-- what a cleared request takes</i>
+charge request = request.amount <mark>+ request.fee</mark></pre>
+      <div class="total"><b>$0.00</b><span>left the vault</span></div>
+      <div class="meter"><i class="fill"></i><i class="cap"></i></div>
+      <ol class="log"></ol>
+      <p class="end" hidden></p>
+    </article>
+  </section>
+
+  <section class="why">
+    <h2>What went wrong</h2>
+    <p>Both versions prove the same sentence: <strong>total loot never exceeds the cap</strong>. In version 1, "loot" is defined as the amount and leaves out the fee. The checker did its job. The definition was wrong.</p>
+    <p>Put version 1's code under version 2's definition and the build fails. The error is saved in <code>evidence/</code>.</p>
+    <p class="mute">This page only replays the output of the compiled gates. It makes no decisions. Rattle is an unaudited research preview, so please don't guard real money with this.</p>
+  </section>
+</main>
+<script src="heist.js"></script>
+<script src="replay.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "note": "Hashes are computed after a proved build. `declared` lists the contracts named in the source, and `assumed` is written by hand. This receipt isn't signed.",
+  "subject": {
+    "name": "runner",
+    "sha256": "e8e004a6329ff87d965b59b5313debbd9ec27be6e99fd282f944402c6d0cc49c"
+  },
+  "compiler": {
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0"
+  },
+  "declared": {
+    "gate_v1": [
+      "exact",
+      "loot_capped",
+      "no_forgery",
+      "no_revoked",
+      "opens",
+      "within_cap"
+    ],
+    "gate_v2": [
+      "exact",
+      "loot_capped",
+      "no_forgery",
+      "no_revoked",
+      "opens",
+      "within_cap"
+    ],
+    "runner": []
+  },
+  "assumed": [
+    "the badge reading, the fee and the revoked list are correct",
+    "the specs say what we mean: v1's leaves out the fee",
+    "Rattle's proof checker, front end, x86 and Linux models, and this compiler binary"
+  ],
+  "rules": {
+    "runner/src/main.rt": "5a879c308148fd60edb72360b32b63d8ed35cb832426fb1c78bf2cb629e0d94a",
+    "v1/specs/Lib.antt": "7b5efee47456eab007f30384f9d73e5fc04d451e38717250375d1cdcf6312a2a",
+    "v1/src/lib.rt": "7f886b24f11e2679a61a353cf0669b141aaa06d95d97f298425eb4a5ef4c7a35",
+    "v2/specs/Lib.antt": "9ae6723fd69705a167cc065eedf8c6389d87c4197c67f0fb0bf1d56773a2419e",
+    "v2/src/lib.rt": "db7b77cc6358a937e7119bfc3cfa443e7d68234021e58bd87e77265ad03f981c"
+  },
+  "proofs": {
+    "v1/proofs/Invariants.antt": "b76b90b9bef36b727e71587e3b42e90870c6506bf144756c04f9c28e1023a933",
+    "v1/proofs/Lib.antt": "b5c7ab09d68f123ddc749bc5a4f61d5266d9fe886aaf132e57a67644f4b6037b",
+    "v1/proofs/Robbery.antt": "376ca84a79f26a42dfa753030dd999371b07bc06b1df557cf575a0c80457bae4",
+    "v2/proofs/Invariants.antt": "a85c56c3ca47e26663718fe4556f1cba1a9055a179c19543ea8354d325e435a2",
+    "v2/proofs/Lib.antt": "25f81b5b61e28bc234676227fe234b690eac1ef9e54925c14fc90579954ff9b6"
+  },
+  "build_files": {
+    "v1/BUILD.bazel": "29deb91b71b97a5a8977e4154494990e9b0e2b9e520f12155f16715a9a4a5188",
+    "v2/BUILD.bazel": "ab36d69edaae3c0a124ce6f10ff39c9faf483293062f8497920895c999bee7f2",
+    "runner/BUILD.bazel": "ed9fee00d42b66c1e93c2fae9e04e57933f60b49d9c299f7f72a44aa0006e390",
+    "MODULE.bazel": "f2e20fc8930bd9cee484174d7a3ead61f0701b7646dead5b39acaf15a4efa777"
+  }
+}

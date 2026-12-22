@@ -1,0 +1,45 @@
+from Rattle.gate_v2.types use Alarm, Badge, Cleared, Forged, HumanCheck, Request, Stamp, Unverified, Valid
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, not, refl, take, true, ℕ,
+    ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌++◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+
+-- THE RULE THAT MATTERS. What one cleared request takes out of the vault.
+-- v1 says `request.amount` here, and that one line is the whole robbery.
+abbrev pub charge : Request → ℕ
+charge request = request.amount + request.fee
+
+abbrev pub on_list : ℕ → List ℕ → Bool
+on_list _ [] = false
+on_list key (entry ∷ rest) = cond (eqb entry key) true (on_list key rest)
+
+-- What a badge gets, once the key and the cap are fine.
+abbrev pub by_badge : Badge → Stamp
+by_badge Valid = Cleared
+by_badge Forged = Alarm
+by_badge Unverified = HumanCheck
+
+-- The vault's decision, as one definition.
+abbrev pub stamp : ℕ → ℕ → List ℕ → Request → Stamp
+stamp cap spent revoked request =
+  cond (on_list request.key revoked) Alarm
+    (cond (leb (charge request) (cap - spent)) (by_badge request.badge) Alarm)
+
+-- What one stamp lets out. Only Cleared moves money.
+abbrev pub taken : Stamp → Request → ℕ
+taken Cleared request = charge request
+taken HumanCheck _ = 0
+taken Alarm _ = 0
+
+-- A whole heist: each request is judged against what is already gone.
+abbrev pub heist : ℕ → ℕ → List ℕ → List Request → List Stamp
+heist _ _ _ [] = []
+heist cap spent revoked (request ∷ rest) =
+  stamp cap spent revoked request
+    ∷ heist cap (spent + taken (stamp cap spent revoked request) request) revoked rest
+
+-- Everything that left, added up from the stamps.
+abbrev pub loot : List Request → List Stamp → ℕ
+loot [] _ = 0
+loot (_ ∷ _) [] = 0
+loot (request ∷ rest) (stamp ∷ stamps) = taken stamp request + loot rest stamps

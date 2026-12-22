@@ -1,0 +1,4 @@
+bazel-*
+broken/work/
+user.bazelrc
+MODULE.bazel.lock

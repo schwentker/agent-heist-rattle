@@ -1,0 +1,7 @@
+# patch, function whose proof has to break, goal that has to stay open
+alarms-on-everyone        inspect  returns-clause-opens
+clears-unverified-badges  inspect  returns-clause-no_forgery
+forgets-the-fee           fits     returns
+forgets-the-fee           heist    loop-request-preserved
+forgets-to-count          heist    loop-request-preserved
+skips-the-revoked-list    inspect  returns-clause-no_revoked

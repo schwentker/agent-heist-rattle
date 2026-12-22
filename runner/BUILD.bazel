@@ -1,0 +1,10 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "runner",
+    deps = [
+        "//v1:gate_v1",
+        "//v2:gate_v2",
+        "@rattle//library/std",
+    ],
+)

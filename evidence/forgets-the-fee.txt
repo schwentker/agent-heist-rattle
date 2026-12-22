@@ -1,0 +1,5 @@
+# forgets-the-fee
+error: `fits` has goals that its tactic doesn't prove
+    goal returns, line 47 : ⟦result ≡ leb (specs.charge request) left⟧ where request = args.request, left = args.left, result = leb args.request.amount args.left
+error: `heist` has goals that its tactic doesn't prove
+    goal loop-request-preserved, line 86 : heist.loop-request { this-call = this-call; args = args; requests = args.requests; cap = args.cap; revoked = args.revoked; stamps = borrow-push.new; spent = after-match-stamp.spent; request-iterator = borrow-next.new; stamps-initial = new-stamps.result; spent-initial = 0; request-iterator-initial = into_iter.result; target = target; }

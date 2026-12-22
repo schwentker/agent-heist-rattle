@@ -1,0 +1,4 @@
+# clears-unverified-badges
+error: `inspect` has goals that its tactic doesn't prove
+    goal returns-clause-no_forgery, line 78 : ⟦result ≡ types.Cleared → request.badge ≡ types.Valid⟧ where request = args.request, result = match-badge.value
+    goal returns-clause-exact, line 78 : ⟦result ≡ specs.stamp cap spent revoked.now request⟧ where request = args.request, cap = args.cap, spent = args.spent, revoked = args.revoked, result = match-badge.value
