@@ -1,0 +1,2 @@
+# till-step-1
+error: expected type `gone + ask ≤ gone + (limit - gone)`, but this has type `ask + ask ≤ ask + (limit - gone)` — `omega` may prove what is wanted; `omega h` also reads a term `h`

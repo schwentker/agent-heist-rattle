@@ -1,0 +1,21 @@
+#![targets("x86_64-linux")]
+
+#[derive(Clone, Copy)]
+pub struct Request {
+    pub price: u64,
+    pub fee: u64,
+}
+
+#[total]
+pub fn serve(line: &[Request], limit: u64) -> u64
+    ensures { result ≤ limit }
+{
+    let mut gone: u64 = 0;
+    for &ask in line {
+        let left = limit - gone;
+        if ask.price <= left && ask.fee <= left - ask.price {
+            gone += ask.price + ask.fee;
+        }
+    }
+    gone
+}

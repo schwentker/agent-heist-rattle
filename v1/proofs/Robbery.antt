@@ -16,10 +16,10 @@ walked_out (request ∷ rest) (Cleared ∷ stamps) = request.amount + request.fe
 walked_out (_ ∷ rest) (HumanCheck ∷ stamps) = walked_out rest stamps
 walked_out (_ ∷ rest) (Alarm ∷ stamps) = walked_out rest stamps
 
--- Lola asks for $9.99, and the fee is 2 cents.
-abbrev pub lola : Request
-lola = record { key = 42; badge = Valid; amount = 999; fee = 2 }
+-- Mallory asks for $9.99, and the fee is 2 cents.
+abbrev pub mallory : Request
+mallory = record { key = 42; badge = Valid; amount = 999; fee = 2 }
 
 -- The robbery is a theorem too: $10.01 leaves a vault that is capped at $10.00.
-pub robbed : walked_out [ lola ] (judged 1000 0 [] [ lola ]) ≡ 1001
+pub robbed : walked_out [ mallory ] (judged 1000 0 [] [ mallory ]) ≡ 1001
 robbed = refl

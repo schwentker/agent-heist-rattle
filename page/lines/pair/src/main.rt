@@ -1,0 +1,10 @@
+#![dialect(Rust)]
+
+// Two customers who fill the vault exactly.
+fn main() {
+    let line = [
+        till::Request { price: 500, fee: 0 },
+        till::Request { price: 499, fee: 1 },
+    ];
+    println!("{}", till::serve(&line, 1000));
+}

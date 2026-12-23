@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "mallory",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//till",
+        "//till_first",
+        "@rattle//library/std",
+    ],
+)

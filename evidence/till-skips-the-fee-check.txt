@@ -1,0 +1,5 @@
+# till-skips-the-fee-check
+error: `serve` has goals that its tactic doesn't prove
+    goal overflow_add-gone, line 17 : (in-Some.field-0.now.price + in-Some.field-0.now.fee) < (2 ^ 64)
+    goal overflow_add-gone-then-price-left, line 17 : (loop-ask.gone + (in-Some.field-0.now.price + in-Some.field-0.now.fee)) < (2 ^ 64)
+    goal loop-ask-preserved, line 14 : serve.loop-ask { this-call = this-call; args = args; line = args.line; limit = args.limit; gone = if-price-left.gone; ask-iterator = borrow-next.new; gone-initial = 0; ask-iterator-initial = into_iter.result; target = target; }

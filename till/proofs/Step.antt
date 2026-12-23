@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use ThisTarget
+mod Step ⦃this_target : ThisTarget⦄ where
+
+from native.Nat use add-le-add, add-sub_of_le, le_refl
+from std.Path use subst
+from RattleGenerated.Prelude use ℕ, ◌+◌, ◌-◌, ◌≡◌, ◌≤◌
+
+pub step : (gone limit ask : ℕ) → gone ≤ limit → ask ≤ limit - gone → gone + ask ≤ limit
+step gone limit ask before fits =
+  let both : gone + ask ≤ gone + (limit - gone) = add-le-add (le_refl gone) fits in
+  let refill : gone + (limit - gone) ≡ limit = add-sub_of_le before in
+  subst (λ total. gone + ask ≤ total) refill both

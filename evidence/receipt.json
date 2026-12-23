@@ -2,7 +2,7 @@
   "note": "Hashes are computed after a proved build. `declared` lists the contracts named in the source, and `assumed` is written by hand. This receipt isn't signed.",
   "subject": {
     "name": "runner",
-    "sha256": "39af06942d2dd10992d119c5f6dc26eb621aeb63d34462ea0d7659b99a97d040"
+    "sha256": "c4f680374ec45babef33e1407e995d2d6853549f7b72476760b987b7e40e14ba"
   },
   "compiler": {
     "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
@@ -33,16 +33,23 @@
     "Rattle's proof checker, front end, x86 and Linux models, and this compiler binary"
   ],
   "rules": {
-    "runner/src/main.rt": "67ef9c03e5fd71b8c8442ef316e44f54c3e387295ddc9bb331b2da3c983ca4df",
+    "runner/src/main.rt": "f9cebb05831aa17bab57d30e6965f97508e80e3ef285d2232e28f2d950c44a86",
+    "till/src/lib.rt": "da05e9bedfb89b9ca8c1c10819f73d0b824b7429e71fca436ae3c4ab93ab47a3",
+    "till_first/src/lib.rt": "0258d3d51b283adcc1f2b94ba554b7a11db62eba1c435674b29aeacdfdcf9edb",
     "v1/specs/Lib.antt": "7b5efee47456eab007f30384f9d73e5fc04d451e38717250375d1cdcf6312a2a",
     "v1/src/lib.rt": "7f886b24f11e2679a61a353cf0669b141aaa06d95d97f298425eb4a5ef4c7a35",
     "v2/specs/Lib.antt": "9ae6723fd69705a167cc065eedf8c6389d87c4197c67f0fb0bf1d56773a2419e",
     "v2/src/lib.rt": "db7b77cc6358a937e7119bfc3cfa443e7d68234021e58bd87e77265ad03f981c"
   },
   "proofs": {
+    "till/proofs/Invariants.antt": "24cc80b9b44090452385010b92ca183f6f3f8720a9e7d3e90c6efaa51f5c90d1",
+    "till/proofs/Lib.antt": "e049222086cbffbaf1772dd29cfdc15e30bd5769f648362408a25b47b9366487",
+    "till/proofs/Step.antt": "45840da4f8a88cbbe68ba009d0736de3c14c5b0903c05155eff9901bf985e266",
+    "till_first/proofs/Invariants.antt": "b80377c40e6607932b72db1241198c89e095d8fa98e249947cbc36c7aae69240",
+    "till_first/proofs/Lib.antt": "2424b0c1ff7beb7598c10cd1ad5c12ba502e3e56764f34bdae0fcb9377bf81a4",
     "v1/proofs/Invariants.antt": "b76b90b9bef36b727e71587e3b42e90870c6506bf144756c04f9c28e1023a933",
     "v1/proofs/Lib.antt": "b5c7ab09d68f123ddc749bc5a4f61d5266d9fe886aaf132e57a67644f4b6037b",
-    "v1/proofs/Robbery.antt": "376ca84a79f26a42dfa753030dd999371b07bc06b1df557cf575a0c80457bae4",
+    "v1/proofs/Robbery.antt": "650ccd4c012bd94e9165bb554d8da2a93d944f23d809205522d7400ee7e284fa",
     "v2/proofs/Invariants.antt": "a85c56c3ca47e26663718fe4556f1cba1a9055a179c19543ea8354d325e435a2",
     "v2/proofs/Lib.antt": "dbebe09f71ca908a1c2610680f0b5683e5bf92a2f1757f1af472a77840e7908f",
     "v2/proofs/SecondPenny.antt": "2ca5fa508886f4ea54d3b339ef3f4ff651100d8e15454b36c132d0834cd1a7c4"
@@ -50,6 +57,8 @@
   "build_files": {
     "v1/BUILD.bazel": "29deb91b71b97a5a8977e4154494990e9b0e2b9e520f12155f16715a9a4a5188",
     "v2/BUILD.bazel": "ab36d69edaae3c0a124ce6f10ff39c9faf483293062f8497920895c999bee7f2",
+    "till/BUILD.bazel": "fff42d6c8484f8c117dae69fc7bad507bfa4fb3e5c5f9fcb0e8f99d71adc152c",
+    "till_first/BUILD.bazel": "be59ce7fa64d82adfadb5e64e4b4e5de5d28f0f635c0a43723f36419aa347db7",
     "runner/BUILD.bazel": "ed9fee00d42b66c1e93c2fae9e04e57933f60b49d9c299f7f72a44aa0006e390",
     "MODULE.bazel": "f2e20fc8930bd9cee484174d7a3ead61f0701b7646dead5b39acaf15a4efa777"
   }

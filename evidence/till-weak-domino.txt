@@ -1,0 +1,4 @@
+# till-weak-domino
+error: `serve` has goals that its tactic doesn't prove
+    goal overflow_sub-left, line 15 : loop-ask.gone ≤ args.limit
+    goal returns, line 20 : ⟦result ≤ limit⟧ where limit = args.limit, result = loop-ask.gone

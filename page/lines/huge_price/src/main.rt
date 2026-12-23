@@ -1,0 +1,9 @@
+#![dialect(Rust)]
+
+// A price of $92,233,720,368,547,758.08, which is 2^63 cents.
+fn main() {
+    let line = [
+        till::Request { price: 9223372036854775808, fee: 0 },
+    ];
+    println!("{}", till::serve(&line, 1000));
+}

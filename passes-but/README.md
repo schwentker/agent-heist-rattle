@@ -9,4 +9,4 @@ Code in [`broken/`](../broken) fails its proofs. These two **pass**, and Rattle 
 
 `SecondPenny.antt` also proves the fix. If the first call spends A, the second can spend at most the cap minus A, so together they never pass the cap. Someone still has to pass on the leftovers, and nothing here proves that anyone does.
 
-Found another one? [Open an issue](https://github.com/schwentker/agent-heist-rattle/issues/new) with four things: what the owner meant, what was proved, how the money got out, and how someone else can check it.
+Found another one? [Open an issue](https://github.com/schwentker/unproven-change/issues/new) with four things: what the owner meant, what was proved, how the money got out, and how someone else can check it.

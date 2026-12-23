@@ -1,0 +1,9 @@
+#![dialect(Rust)]
+
+// A fee of $92,233,720,368,547,758.08, which is 2^63 cents. A chip that takes the top bit for a minus sign sees it as below zero.
+fn main() {
+    let line = [
+        till::Request { price: 1, fee: 9223372036854775808 },
+    ];
+    println!("{}", till::serve(&line, 1000));
+}

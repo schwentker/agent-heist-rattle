@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: agent-heist-rattle
+          path: unproven-change
           persist-credentials: false
       - name: Get Rattle's source, pinned
         run: |
@@ -44,17 +44,16 @@ jobs:
           echo "$COMPILER_SHA256  rattle/rattle/build/rattle" | sha256sum -c
           chmod +x rattle/rattle/build/rattle
       - name: Prove both gates, replay the heist, refuse the planted bugs
-        run: agent-heist-rattle/verify.sh
+        run: unproven-change/verify.sh
       # Only after every check passed, so old evidence can't be mistaken for this run's.
       - uses: actions/upload-artifact@v4
         with:
           name: evidence
           path: |
-            agent-heist-rattle/evidence
-            agent-heist-rattle/web/heist.js
+            unproven-change/evidence
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: failure-logs
-          path: agent-heist-rattle/broken/work/*.log
+          path: unproven-change/broken/work/*.log
           if-no-files-found: ignore

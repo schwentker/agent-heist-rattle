@@ -1,0 +1,14 @@
+#![dialect(Rust)]
+
+// Six customers in a row.
+fn main() {
+    let line = [
+        till::Request { price: 100, fee: 1 },
+        till::Request { price: 1000, fee: 0 },
+        till::Request { price: 250, fee: 5 },
+        till::Request { price: 640, fee: 4 },
+        till::Request { price: 1, fee: 0 },
+        till::Request { price: 0, fee: 0 },
+    ];
+    println!("{}", till::serve(&line, 1000));
+}

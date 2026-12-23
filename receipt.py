@@ -23,10 +23,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 RATTLE = HERE.parent / "rattle"
 RECEIPT = HERE / "evidence" / "receipt.json"
 RUNNER = HERE / "evidence" / "runner"
-RULES = ("v1/specs", "v1/src", "v2/specs", "v2/src", "runner/src")
-PROOFS = ("v1/proofs", "v2/proofs")
-TARGETS = ("//v1:gate_v1", "//v2:gate_v2", "//runner:runner")
-BUILD_FILES = ("v1/BUILD.bazel", "v2/BUILD.bazel", "runner/BUILD.bazel", "MODULE.bazel")
+RULES = ("v1/specs", "v1/src", "v2/specs", "v2/src", "till/src", "till_first/src", "runner/src")
+PROOFS = ("v1/proofs", "v2/proofs", "till/proofs", "till_first/proofs")
+LINES = ("three", "exact", "huge_fee", "huge_price", "pair", "six")
+TARGETS = ("//v1:gate_v1", "//v2:gate_v2", "//runner:runner", "//till:till", "//till_first:till_first", "//page/mallory:mallory")
+TARGETS += tuple(f"//page/lines/{n}:{n}" for n in LINES)
+BUILD_FILES = ("v1/BUILD.bazel", "v2/BUILD.bazel", "till/BUILD.bazel", "till_first/BUILD.bazel", "runner/BUILD.bazel", "MODULE.bazel")
 
 
 def sha256(path):
@@ -60,7 +62,7 @@ def strict():
     if sorted(asked) != sorted(TARGETS):
         only = " ".join(asked) or "none"
         sys.exit(f"FAILED: a target skips proofs, leaves modules out or uses axioms. Only these are strict: {only}")
-    print("all three ask for every proof, with no axioms")
+    print(f"all {len(TARGETS)} targets ask for every proof, with no axioms")
 
 
 def write():

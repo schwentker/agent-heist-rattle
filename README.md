@@ -1,52 +1,55 @@
-# Agent Heist Rattle
+# Unproven Change
 
 **The proof passed. The vault got robbed.**
 
-I've been experimenting with what happens when we give AI agents permission to spend money.
+An interactive exploration of Rattle, from two missing pennies to a single bit.
 
-Somewhere between writing the rules, writing the code & proving the code follows the rules, there's an interesting question.
+### [Open it in your browser](https://schwentker.github.io/unproven-change/)
 
-Who checks the rules?
+No math needed, nothing to install.
+
+## What happened
+
+A toy vault holds $10.00. Mallory, an AI agent, asks for $9.99 plus a 2¢ fee. The gate says yes, and $10.01 leaves.
+
+The gate had a proof. The proof was right.
+
+I've been experimenting with what happens when we give AI agents permission to spend money. Somewhere between writing the rules, writing the code & proving the code follows the rules, there's an interesting question. Who checks the rules?
 
 So I built a vault. Then I robbed it. For a penny.
 
-And proved it.
+## How can both be true?
 
-### [Play the heist](https://schwentker.github.io/agent-heist-rattle/)
+The gate is written in [Rattle](https://github.com/anthropics/rattle), a language where the compiler checks that code keeps its promises. This gate makes one promise: the total it counts never passes the limit.
 
-Would you have stopped Lola? Pick before you scroll. The answer is right below.
+- [The first gate](till_first/src/lib.rt) counts the $9.99 and forgets the fee. Its total is $9.99, so the promise holds, and Mallory leaves with $10.01.
+- [The new gate](till/src/lib.rt) counts both. It says no.
 
-## The first penny
+Rattle proves both of them. The promise never said that the total has to include every charge. Deciding what counts is still our job.
 
-The vault lets out $10.00 at most. Lola asks for $9.99, plus a $0.02 fee.
+## What you can do on the page
 
-- **Version 1** counts the $9.99 and forgets the fee. It says yes, and **$10.01** leaves.
-- **Version 2** counts both. It says no.
-
-Both versions pass their proofs. They're written in [Rattle](https://github.com/anthropics/rattle), a language where the compiler checks that code follows its rules. Version 1's code does follow its rule. The rule was wrong, and it's one line:
-
-```antt
-charge request = request.amount                  -- version 1
-charge request = request.amount + request.fee    -- version 2
-```
+- Break a step of [the proof](till/proofs) and see what the checker said.
+- Follow Mallory's request into the 69 bytes the chip runs.
+- Flip any of the gate's 552 bits. I ran [every one of them](page): 49 broke the limit, and 110 still gave the right total.
+- Count the fee, or don't, and see who leaves with the change.
 
 ## The second penny
 
-Two agents were meant to share one $10.00 budget. I gave each of them the full $10.00.
+Fixing the fee doesn't fix everything. Two agents were meant to share one $10.00 budget, and I gave each of them the full $10.00.
 
-The first spends $5.00. The second spends $5.01. Version 2 approves both, and **$10.01** leaves.
+The first spends $5.00. The second spends $5.01. Each call keeps its promise, and $10.01 leaves. I never wrote down that they had to share.
 
-Each call kept its promise. I never wrote down that they had to share.
-
-The fix: give the second agent only what the first one left. Then the total never passes the cap, whatever the two of them ask for. [Both pennies and the fix are proved](passes-but).
+The fix: give the second agent only what the first one left. [It's all proved here](passes-but), on [a slightly bigger vault](v2) that also checks badges.
 
 ## What's proved, and what isn't
 
-- **Proved:** in one call, a gate never approves more than its cap, however many requests it gets. Start within the cap, approve only what still fits, and you stay within it.
-- **Not proved:** that a badge or a fee is real, or that anyone passes on the leftovers. The gate says yes or no. It moves no money.
-- **Trusted:** my rules, Rattle and its proof checker, and a community-built copy of the compiler.
+- **Proved:** the total a gate counts never passes its limit, however many requests it gets.
+- **Not proved:** that a fee or a badge is real, or that the total includes every charge. The gate only says yes or no. It moves no money.
+- **Also not proved:** the web page. It shows results that I recorded from real runs.
+- **Trusted:** the rules themselves, Rattle and its proof checker, its model of the chip, and a community-built copy of the compiler.
 
-I also [broke version 2 in five ways](broken/patches), and Rattle refused all five. [How to run every check yourself](RUNNING.md).
+I also [broke the gates in ten ways](broken/patches), and Rattle refused all ten. [Run every check yourself](RUNNING.md).
 
 Rattle is a research preview and so is this. Please don't guard real money with it.
 
@@ -54,12 +57,10 @@ Rattle is a research preview and so is this. Please don't guard real money with 
 
 Find a way for more money to leave than the owner intended while every proof still passes. A missing assumption? A different meaning of a word? Two perfectly well-behaved agents?
 
-[Open an issue](https://github.com/schwentker/agent-heist-rattle/issues/new). Tell me what the owner meant, what was proved instead, and how the money got out.
-
-## Why I'm playing with this
-
-I've been experimenting with x402, MPP, UCP and other ways for agents to pay. Increasingly I'm interested in what happens before a payment is made. What exactly did I authorize? And what did we forget to ask?
+[Open an issue](https://github.com/schwentker/unproven-change/issues/new). Tell me what the owner meant, what was proved instead, and how the money got out.
 
 ---
 
-An experiment, and a side door into [Agent Heist](https://agent-heist.fly.dev/). Built with Claude Code, which wrote the proofs. Reviewed with OpenAI Codex, which also wrote some of the page's checks and tests. Apache-2.0.
+Every software update is a change. How much of yours is unproven?
+
+An experiment, and a side door into [Agent Heist](https://agent-heist.fly.dev/). Built with Claude Code, which wrote the proofs. Reviewed with OpenAI Codex, which also wrote some of the checks. Apache-2.0.

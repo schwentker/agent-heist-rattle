@@ -1,0 +1,9 @@
+--- a/proofs/Step.antt
++++ b/proofs/Step.antt
+@@ -8,5 +8,5 @@
+ pub step : (gone limit ask : ℕ) → gone ≤ limit → ask ≤ limit - gone → gone + ask ≤ limit
+ step gone limit ask before fits =
+   let both : gone + ask ≤ gone + (limit - gone) = add-le-add (le_refl gone) fits in
+-  let refill : gone + (limit - gone) ≡ limit = add-sub_of_le before in
++  let refill : gone + (limit - gone) ≡ limit = add-sub_of_le fits in
+   subst (λ total. gone + ask ≤ total) refill both

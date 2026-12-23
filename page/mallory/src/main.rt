@@ -1,0 +1,9 @@
+#![dialect(Rust)]
+
+// Mallory asks for $9.99 plus a 2¢ fee. First the gate that forgets the fee, then the gate that counts it.
+fn main() {
+    let first = [till_first::Request { price: 999, fee: 2 }];
+    println!("{}", till_first::serve(&first, 1000));
+    let line = [till::Request { price: 999, fee: 2 }];
+    println!("{}", till::serve(&line, 1000));
+}

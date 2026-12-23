@@ -1,0 +1,9 @@
+--- a/proofs/Invariants.antt
++++ b/proofs/Invariants.antt
+@@ -6,5 +6,5 @@
+ 
+ abbrev pub serve {𝓁} : serve-given {𝓁, _}
+ serve = record {
+-  loop-ask = λ now. now.gone ≤ now.limit;
++  loop-ask = λ now. now.gone ≤ now.gone;
+ }

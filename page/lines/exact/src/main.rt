@@ -1,0 +1,9 @@
+#![dialect(Rust)]
+
+// $9.98 plus 2¢ fits exactly.
+fn main() {
+    let line = [
+        till::Request { price: 998, fee: 2 },
+    ];
+    println!("{}", till::serve(&line, 1000));
+}

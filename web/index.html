@@ -1,121 +1,121 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Agent Heist Rattle</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050807">
-<meta name="description" content="An agent wants to spend from your vault. Its badge is valid. Would you have stopped it?">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<title>Unproven Change: the proof passed. The vault got robbed.</title>
+<meta name="description" content="An interactive exploration of Rattle, from two missing pennies to a single bit.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unproven Change">
+<meta property="og:description" content="The proof passed. The vault got robbed. An interactive exploration of Rattle, from two missing pennies to a single bit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='50' fill='%23a8402f'/%3E%3Ccircle r='45' fill='%23ff7466'/%3E%3Ccircle r='28' fill='none' stroke='%23a8402f' stroke-width='9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="film.css">
 </head>
 <body>
-<div class="tape" aria-hidden="true"></div>
-<main>
-  <p class="brand">Agent Heist <span>Rattle</span></p>
-  <div id="error" role="alert"></div>
-
-  <section class="ask" id="ask">
-    <h1 id="question" tabindex="-1">Would you have stopped Lola?</h1>
-    <p class="lead">You guard a vault that AI agents can spend from. Lola is at the door.</p>
-    <dl id="facts"></dl>
-    <div class="controls" id="choices">
-      <button data-stamp="CLEARED">A. Clear</button>
-      <button data-stamp="ALARM">B. Alarm</button>
-      <button data-stamp="HUMAN CHECK">C. Human check</button>
-    </div>
-    <p><button id="skip" class="link">Skip to the evidence</button></p>
-    <noscript><p>This page needs JavaScript. The whole story is in the <a href="https://github.com/schwentker/agent-heist-rattle#readme">README</a>.</p></noscript>
-  </section>
-
-  <div id="rest" hidden>
-    <header>
-      <h1 id="headline" tabindex="-1">The proof passed.<br>The vault got robbed.</h1>
-      <p class="lead" id="verdict"></p>
-      <p class="lead">Both versions are vault gates written in Rattle, where the compiler checks proofs about your code. Both proofs hold for any list of requests. Send them the same five and watch the money.</p>
-    </header>
-
-    <section class="desk" aria-live="polite">
-      <div class="ticket" id="ticket"></div>
-      <div class="controls">
-        <button id="next" class="go">Send the first request</button>
-        <button id="reset">Start over</button>
-      </div>
-    </section>
-
-    <section class="vaults">
-      <article class="vault" id="v1">
-        <h2>Version 1</h2>
-        <pre class="spec"><i>-- what a cleared request takes</i>
-charge request = request.amount</pre>
-        <div class="total"><b>$0.00</b><span>left the vault</span></div>
-        <div class="meter"><i class="fill"></i><i class="cap"></i></div>
-        <ol class="log"></ol>
-        <p class="end" hidden></p>
-      </article>
-      <article class="vault" id="v2">
-        <h2>Version 2</h2>
-        <pre class="spec"><i>-- what a cleared request takes</i>
-charge request = request.amount <mark>+ request.fee</mark></pre>
-        <div class="total"><b>$0.00</b><span>left the vault</span></div>
-        <div class="meter"><i class="fill"></i><i class="cap"></i></div>
-        <ol class="log"></ol>
-        <p class="end" hidden></p>
-      </article>
-    </section>
-
-    <section class="why">
-      <h2>The first penny</h2>
-      <p>Both versions prove the same sentence: <strong>total loot never exceeds the cap</strong>. In version 1, "loot" is defined as the amount and leaves out the fee. The checker did its job. The definition was wrong.</p>
-    </section>
-
-    <section class="second" id="second">
-      <h2>The second penny</h2>
-      <p class="lead">Can you rob version 2 without changing a line of Rattle? Two agents were meant to share one <span id="budget"></span> budget. <span id="wants"></span></p>
-      <p><button id="send" class="go">Send both agents</button></p>
-      <div id="outcome" tabindex="-1" hidden>
-        <div class="calls" id="calls"></div>
-        <p><strong>Two calls:</strong> each one kept its promise. Version 2's promise is about one call. That the two agents share a budget was never written down, so nothing checked it.</p>
-        <p><strong>Two calls, one budget:</strong> the second call gets only what the first one left over. Rattle proves that the total never passes the cap, for any two lists of requests.</p>
-      </div>
-    </section>
-
-    <section class="proof">
-      <h2>Show me the proof</h2>
-      <details>
-        <summary><b>Plain English</b> What did we promise?</summary>
-        <p>In one call, a gate never approves more than its cap, however many requests it gets. Version 1 counts only the amount. Version 2 counts the amount and the fee.</p>
-        <p>We didn't promise anything about two calls, or that a badge or a fee is real.</p>
-      </details>
-      <details>
-        <summary><b>Rattle</b> Where did we promise it?</summary>
-        <pre class="spec">ensures loot_capped { specs.loot requests.now result ≤ cap }</pre>
-        <ul>
-          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/src/lib.rt#L84" data-line="ensures loot_capped {">The promise, next to the code</a></li>
-          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v1/specs/Lib.antt#L10" data-line="charge request = request.amount">Version 1's rule, which forgets the fee</a></li>
-          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/specs/Lib.antt#L10" data-line="charge request = request.amount + request.fee">Version 2's rule, which counts it</a></li>
-          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/v2/proofs/SecondPenny.antt#L26" data-line="pub two_calls :">The second penny, as a theorem</a></li>
-        </ul>
-      </details>
-      <details>
-        <summary><b>Evidence</b> What did the checker accept or refuse?</summary>
-        <p>Rattle accepted both versions. Then we put version 1's code under version 2's rule, and Rattle refused it.</p>
-        <ul>
-          <li><a href="https://github.com/schwentker/agent-heist-rattle/blob/main/evidence/forgets-the-fee.txt">That refusal</a>, and <a href="https://github.com/schwentker/agent-heist-rattle/tree/main/evidence">the refusals for four other planted bugs</a></li>
-          <li><a href="https://github.com/schwentker/agent-heist-rattle/actions/workflows/verify.yml">Every check, run by GitHub after each push</a></li>
-        </ul>
-      </details>
-    </section>
-
-    <section class="why">
-      <h2>Can you rob my vault?</h2>
-      <p>Find a way for more money to leave than its owner intended while every proof still passes. <a href="https://github.com/schwentker/agent-heist-rattle#can-you-rob-my-vault">Here's the challenge.</a></p>
-      <p class="mute">This page only replays the output of the compiled gates. It makes no decisions. Rattle is an unaudited research preview, so please don't guard real money with this.</p>
-      <p><button id="again">Start over</button></p>
-    </section>
-  </div>
+<main id="stage" aria-label="The film">
+  <section class="layer" id="mallory"></section>
+  <section class="layer" id="row"></section>
+  <section class="layer" id="gap"></section>
+  <section class="layer" id="minus"></section>
+  <section class="layer" id="code"></section>
+  <section class="layer" id="antt"></section>
+  <section class="layer" id="chip"></section>
+  <section class="layer" id="bit"></section>
+  <section class="layer" id="top"></section>
 </main>
-<script src="heist.js"></script>
-<script src="replay.js"></script>
+<aside id="who" hidden></aside>
+<nav id="depth" aria-label="How deep we are"></nav>
+<div id="bar"><p id="caption" aria-live="polite"></p><div id="keys"><button type="button" id="prev" aria-label="Back">←</button><button type="button" id="next" aria-label="Next">→</button></div></div>
+<div id="length"></div>
+<footer id="end">
+  <div>
+    <h2>What's real here</h2>
+    <p>The change in the name is the coins, and it's also the kind you ship. There's no real money here. The gate is a small function that adds up what it says yes to, and the vault is my picture of it. The dominoes and the shape sorter are pictures too. Claude Code wrote the gate, and the parts of its proof that Rattle couldn't find by itself. Rattle checked all of it.</p>
+    <p>Every line of Rattle, every refusal and every byte comes from a real run, done beforehand. Rattle proved the gate that counts the fee, and it proved the gate that forgets it twice. It refused the one that forgets it once, and each of the three tampered proofs. The messages are shortened so they fit. The numbers on the chip were recorded with a debugger while Mallory asked.</p>
+    <p>For the bits, each of the 552 was flipped in the finished program file, one at a time, and the program was run three times on an Intel processor. Mallory stood first in line, then $4.20 + 1¢, then $3.00 + 2¢. A flip counts as breaking the limit when the total was over $10.00 in all three runs. The gate only reports a total, so who got in is my reading of it.</p>
+    <p>The 110 flips that gave the right total then met five more lines of customers: $9.98 + 2¢, a fee of $92,233,720,368,547,758.08, a price of the same amount, $5.00 then $4.99 + 1¢, and six customers in a row. Those lines caught 6, 11, 15, 0 and 11 more, which leaves 67. They may differ from the original on some line I didn't try, or on none. A few copies behave differently from run to run, so a rerun can move these counts by one or two.</p>
+    <p>“Try them all” runs in your browser, on the gate's rule written again in JavaScript.</p>
+    <h2>Check it yourself</h2>
+    <details><summary>The whole gate</summary><pre>pub struct Request {
+    pub price: u64,
+    pub fee: u64,
+}
+
+#[total]
+pub fn serve(line: &amp;[Request], limit: u64) -> u64
+    ensures { result ≤ limit }
+{
+    let mut gone: u64 = 0;
+    for &amp;ask in line {
+        let left = limit - gone;
+        if ask.price &lt;= left &amp;&amp; ask.fee &lt;= left - ask.price {
+            gone += ask.price + ask.fee;
+        }
+    }
+    gone
+}</pre></details>
+    <details><summary>The domino, in the file beside it</summary><pre>serve = record {
+  loop-ask = λ now. now.gone ≤ now.limit;
+}</pre><p>With this line, Rattle found the rest of the gate's proof by itself.</p></details>
+    <details><summary>The push, proved by hand</summary><pre>pub step : (gone limit ask : ℕ) → gone ≤ limit → ask ≤ limit - gone → gone + ask ≤ limit
+step gone limit ask before fits =
+  let both : gone + ask ≤ gone + (limit - gone) = add-le-add (le_refl gone) fits in
+  let refill : gone + (limit - gone) ≡ limit = add-sub_of_le before in
+  subst (λ total. gone + ask ≤ total) refill both</pre><p>These are the three steps you can break. They cover the arithmetic of one push. The proof of the whole gate has more in it.</p></details>
+    <details><summary>The first gate, the one that lets Mallory out</summary><pre>        if ask.price &lt;= left {
+            gone += ask.price;
+        }</pre><p>Same promise, same domino, and also proved. Asked for $9.99 plus 2¢, it answers 999.</p></details>
+    <details><summary>The build</summary><pre>rattle_binary(
+    name = "mallory",
+    deps = [
+        "//till",
+        "//till_first",
+        "@rattle//library/std",
+    ],
+)
+
+bazel build //page/mallory</pre><p>Rattle builds and proves in one step. If a proof is missing, the build fails. This is a whole program, not only a library, so the proof reaches its finished file. The 69 bytes below sit in that file, and <code>page/bytes.py</code> in the project checks that they do.</p></details>
+    <details><summary>All 25 instructions</summary><pre> 0  53              push   rbx
+ 1  33 c9           xor    ecx,ecx
+ 3  45 33 c0        xor    r8d,r8d
+ 6  4d 8b c8        mov    r9,r8
+ 9  4c 3b ce        cmp    r9,rsi
+12  73 32           jae    to 64
+14  4d 8d 41 01     lea    r8,[r9+0x1]
+18  49 c1 e1 01     shl    r9,0x1
+22  4e 8b 14 cf     mov    r10,QWORD PTR [rdi+r9*8]
+26  4e 8b 4c cf 08  mov    r9,QWORD PTR [rdi+r9*8+0x8]
+31  48 8b da        mov    rbx,rdx
+34  48 2b d9        sub    rbx,rcx
+37  4c 3b d3        cmp    r10,rbx
+40  77 dc           ja     to 6
+42  49 2b da        sub    rbx,r10
+45  4c 3b cb        cmp    r9,rbx
+48  77 d4           ja     to 6
+50  4d 03 d1        add    r10,r9
+53  49 03 ca        add    rcx,r10
+56  4d 8b c8        mov    r9,r8
+59  4c 3b ce        cmp    r9,rsi
+62  72 ce           jb     to 14
+64  48 8b c1        mov    rax,rcx
+67  5b              pop    rbx
+68  c3              ret</pre><p>The one at 48 is the byte you flipped. The list counts from 0, so it's the 49th. The fingerprint of all 69 bytes: <code id="print"></code></p></details>
+    <details><summary>Mallory's riddle, and the test in Rattle's core</summary><p>The riddle is the old one about the barber who shaves exactly the people who don't shave themselves. That's a popular form of Russell's paradox, from 1901. <a href="https://github.com/anthropics/rattle/blob/main/antt/fixtures/reject/core/Russell.core.antt">One of AnTT's own tests</a> tries to build the paradox, and passes only if AnTT refuses. I ran that file through both of AnTT's checkers, and both said no:</p><pre>SET: the kernel refuses this (TypeMismatch)</pre><p>They accepted the harmless version that sits beside it. It matters because one contradiction is enough to prove anything at all. The 230 programs are in <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL_DETAILS.md#how-it-has-been-tested">Rattle's account of its own testing</a>. The same page says that at least four proofs of something false did get past AnTT before they were fixed.</p></details>
+    <h2>Where it stops</h2>
+    <p>The gate's promise is proved about the compiler's own form of the code, called MIR. The finished program, with these bytes in it, is proved to behave the way that form says, on a model of the chip. The step from the code you write to MIR is trusted. So are AnTT, the model and the machine that ran the build. The model is tested, often on an emulated chip, and not proved to match a real one. AnTT is new, no person has read its core line by line, and it has accepted false proofs before. <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md">Rattle's threat model</a> lists all of it.</p>
+    <p>You can also tell Rattle to skip its proofs, and then it promises nothing. Python skips its asserts when it runs with <code>-O</code>.</p>
+    <p>A fingerprint only helps if you know the right one. That's what signing is for. This one covers the gate alone, and a real release needs one for the whole program.</p>
+    <p>The promise here is small: the total never passes the limit. A gate that turned everyone away would keep it too. A stronger promise could say who has to get in, and that the total includes every charge.</p>
+    <p>The rule about the minus sign is Rattle's own. In its Rust dialect, an overflow stops the program instead.</p>
+    <p>Rattle is a research preview, so please don't guard real money with this.</p>
+    <p><a href="https://github.com/schwentker/unproven-change">The code, the proofs and the runs</a> &nbsp; <a href="https://github.com/anthropics/rattle">Rattle</a></p>
+  </div>
+</footer>
+<script src="cast.js"></script>
+<script src="flips.js"></script>
+<script src="scenes.js"></script>
+<script src="film.js"></script>
+<script src="egg.js"></script>
 </body>
 </html>

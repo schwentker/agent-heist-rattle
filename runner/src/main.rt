@@ -14,7 +14,7 @@ const HEIST: [(u32, u8, u64, u64); 5] = [
     (42, 0, 999, 2),
     (42, 0, 998, 2),
 ];
-const WHO: [&'static str; 5] = ["Badge Barry", "Revoked Rita", "Offline Otto", "Lola", "Lola, again"];
+const WHO: [&'static str; 5] = ["Badge Barry", "Revoked Rita", "Offline Otto", "Mallory", "Mallory, again"];
 
 fn play_v1() -> Vec<&'static str> {
     let mut requests = Vec::new();

@@ -1,7 +1,14 @@
 # patch, function whose proof has to break, goal that has to stay open
+# Names that start with till- change till, the gate on the page. The rest change version 2.
 alarms-on-everyone        inspect  returns-clause-opens
 clears-unverified-badges  inspect  returns-clause-no_forgery
 forgets-the-fee           fits     returns
 forgets-the-fee           heist    loop-request-preserved
 forgets-to-count          heist    loop-request-preserved
 skips-the-revoked-list    inspect  returns-clause-no_revoked
+till-skips-the-fee-check  serve    loop-ask-preserved
+till-weak-domino          serve    returns
+# These three break one step each of till/proofs/Step.antt. AnTT has to see that the step proves something else.
+till-step-1               AnTT     but this has type `ask + ask ≤ ask + (limit - gone)`
+till-step-2               AnTT     but this has type `ask + (limit - gone - ask) ≡ limit - gone`
+till-step-3               AnTT     but this has type `ask ≤ limit - gone`

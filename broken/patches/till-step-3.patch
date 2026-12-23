@@ -1,0 +1,8 @@
+--- a/proofs/Step.antt
++++ b/proofs/Step.antt
+@@ -9,4 +9,4 @@
+ step gone limit ask before fits =
+   let both : gone + ask ≤ gone + (limit - gone) = add-le-add (le_refl gone) fits in
+   let refill : gone + (limit - gone) ≡ limit = add-sub_of_le before in
+-  subst (λ total. gone + ask ≤ total) refill both
++  subst (λ total. gone + ask ≤ total) refill fits

@@ -1,0 +1,11 @@
+#![dialect(Rust)]
+
+// The three customers on the page.
+fn main() {
+    let line = [
+        till::Request { price: 999, fee: 2 },
+        till::Request { price: 420, fee: 1 },
+        till::Request { price: 300, fee: 2 },
+    ];
+    println!("{}", till::serve(&line, 1000));
+}
