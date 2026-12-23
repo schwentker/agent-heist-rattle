@@ -4,9 +4,9 @@
 
 An interactive exploration of Rattle, from two missing pennies to a single bit.
 
-[![A scene from the page. Shafi, the guard, says "Go ahead. It's proved." Mallory walks off, one cent past the $10.00 limit.](docs/robbery.png)](https://schwentker.github.io/unproven-change/)
+[![A scene from the page. Shafi, the guard, says "Go ahead. It's proved." Mallory walks off, one cent past the $10.00 limit.](docs/robbery.png)](https://sandboxlabs.ai/unproven-change/)
 
-### [Open it in your browser](https://schwentker.github.io/unproven-change/)
+### [Open it in your browser](https://sandboxlabs.ai/unproven-change/)
 
 No math needed, nothing to install.
 
@@ -73,4 +73,4 @@ Find a way for more money to leave than the owner intended while every proof sti
 
 Every software update is a change. How much of yours is unproven?
 
-An experiment, and a side door into [Agent Heist](https://agent-heist.fly.dev/). Built with Claude Code, which wrote the proofs. Reviewed with OpenAI Codex, which also wrote some of the checks. Apache-2.0.
+An experiment, and a side door into [Agent Heist](https://agent-heist.fly.dev/). Listed with other Rattle projects on [rattle.skin](https://rattle.skin/#projects). Built with Claude Code, which wrote the proofs. Reviewed with OpenAI Codex, which also wrote some of the checks. Apache-2.0.
