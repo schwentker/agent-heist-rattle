@@ -4,6 +4,8 @@
 
 An interactive exploration of Rattle, from two missing pennies to a single bit.
 
+[![A scene from the page. Shafi, the guard, says "Go ahead. It's proved." Mallory walks off, one cent past the $10.00 limit.](docs/robbery.png)](https://schwentker.github.io/unproven-change/)
+
 ### [Open it in your browser](https://schwentker.github.io/unproven-change/)
 
 No math needed, nothing to install.
@@ -22,17 +24,25 @@ So I built a vault. Then I robbed it. For a penny.
 
 The gate is written in [Rattle](https://github.com/anthropics/rattle), a language where the compiler checks that code keeps its promises. This gate makes one promise: the total it counts never passes the limit.
 
+![The first gate counts $9.99, forgets the 2¢ fee, says yes, and $10.01 leaves. The new gate counts both, says no, and nothing leaves. Both kept their proved promise.](docs/two-gates.png)
+
 - [The first gate](till_first/src/lib.rt) counts the $9.99 and forgets the fee. Its total is $9.99, so the promise holds, and Mallory leaves with $10.01.
 - [The new gate](till/src/lib.rt) counts both. It says no.
 
 Rattle proves both of them. The promise never said that the total has to include every charge. Deciding what counts is still our job.
 
+![You pick the rule, write the gate and its promise, Rattle checks that the promise is kept, and the chip runs it. The pennies got lost in the first step, which no proof covers.](docs/workflow.png)
+
 ## What you can do on the page
 
 - Break a step of [the proof](till/proofs) and see what the checker said.
 - Follow Mallory's request into the 69 bytes the chip runs.
-- Flip any of the gate's 552 bits. I ran [every one of them](page): 49 broke the limit, and 110 still gave the right total.
+- Flip any of the gate's 552 bits.
 - Count the fee, or don't, and see who leaves with the change.
+
+I ran [every one of those flips](page). A broken gate can look fine: 110 of them still gave the right total.
+
+![All 552 bit flips: 49 broke the limit, 110 still gave the right total, 166 gave some other total, 227 crashed or hung.](docs/flips.png)
 
 ## The second penny
 
