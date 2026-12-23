@@ -1,6 +1,6 @@
-"""Agent Heist Rattle: two proved vault gates, and one robbery."""
+"""Unproven Change: two proved vault gates, and one robbery."""
 
-module(name = "agent_heist_rattle")
+module(name = "unproven_change")
 
 bazel_dep(name = "rattle")
 

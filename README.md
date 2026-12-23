@@ -73,4 +73,4 @@ Find a way for more money to leave than the owner intended while every proof sti
 
 Every software update is a change. How much of yours is unproven?
 
-An experiment, and a side door into [Agent Heist](https://agent-heist.fly.dev/). Listed with other Rattle projects on [rattle.skin](https://rattle.skin/#projects). Built with Claude Code, which wrote the proofs. Reviewed with OpenAI Codex, which also wrote some of the checks. Apache-2.0.
+An experiment. Listed with other Rattle projects on [rattle.skin](https://rattle.skin/#projects). Built with Claude Code, which wrote the proofs. Reviewed with OpenAI Codex, which also wrote some of the checks. A GitHub Linux server [rechecks the proofs on every push](https://github.com/schwentker/unproven-change/actions/workflows/verify.yml). Apache-2.0.
